@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="نمونه‌کار تعاملی طراحی سایت نوبت‌دهی مطب داخلی؛ بدون رزرو واقعی و بدون دریافت اطلاعات بیمار.">
+<meta name="theme-color" content="#f5f7f3">
+<title>مطب سرو | نوبت‌دهی نمایشی</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a href="#booking" class="skip">رفتن به انتخاب نوبت</a>
+<header><div class="wrap nav">
+<a class="brand" href="./"><img src="assets/mark.svg" width="42" height="42" alt=""><span>مطب سرو<small>سامانهٔ نوبت‌دهی تخصص داخلی</small></span></a>
+<nav aria-label="راهنمای صفحه"><a href="#booking">انتخاب نوبت</a><a href="#guide">راهنما</a></nav>
+<span class="badge">دموی نمونه‌کار</span>
+</div></header>
+<main class="wrap">
+<section class="hero" aria-labelledby="title">
+<div class="intro">
+<p class="eyebrow"><span aria-hidden="true"></span> نوبت‌دهی آنلاین مطب داخلی</p>
+<h1 id="title">نوبت ویزیت داخلی،<br><em>به انتخاب تو.</em></h1>
+<p class="lede">روز و ساعت مناسب رو پیدا کن، جزئیات رو مرور کن و نوبت نمایشی‌ات رو تأیید کن.</p>
+<a class="cta" href="#booking">انتخاب نوبت <span aria-hidden="true">↓</span></a>
+<p class="hero-note">بدون ثبت‌نام و بدون دریافت اطلاعات شخصی</p>
+</div>
+<img class="hero-art" src="assets/calendar.svg" alt="" width="580" height="410">
+</section>
+<div class="grid">
+<section class="panel" aria-labelledby="booking">
+<p class="kicker">رزرو نوبت</p><h2 id="booking" tabindex="-1">چه زمانی برات مناسبه؟</h2>
+<ol class="steps" aria-label="مراحل رزرو"><li aria-current="step"><b>۱</b> انتخاب روز</li><li><b>۲</b> انتخاب ساعت</li><li><b>۳</b> تأیید</li></ol>
+<p class="sub">زمان‌ها به وقت تهران نمایش داده می‌شن.</p>
+<form id="booking-form">
+<fieldset><legend>روز مراجعه</legend><div class="options" id="days"></div></fieldset>
+<fieldset id="time-field"><legend>ساعت ویزیت</legend><p class="empty" id="empty-times">زمان‌های آزاد پس از انتخاب روز اینجا نمایش داده می‌شن.</p><div class="options" id="times"></div></fieldset>
+<p class="summary" id="summary" aria-live="polite">اول یک روز رو انتخاب کن.</p>
+<button class="primary" type="submit" id="reserve" disabled>تأیید نوبت نمایشی</button>
+</form>
+<section class="confirm" id="confirmation" tabindex="-1" hidden>
+<h3>نوبت نمایشی ثبت شد</h3><p id="receipt"></p><button class="secondary" type="button" id="reset">انتخاب نوبت جدید</button>
+</section>
+<noscript><p>برای انتخاب نوبت در این دمو، جاوااسکریپت مرورگر باید روشن باشه.</p></noscript>
+</section>
+<aside class="panel sidebar" aria-labelledby="doctor">
+<p class="kicker">اطلاعات ویزیت</p>
+<div class="doctor"><span class="avatar" aria-hidden="true">س</span><div><h2 id="doctor">مطب سرو</h2><p>کلینیک فرضی برای نمونه‌کار</p></div></div>
+<dl><div><dt>تخصص</dt><dd>بیماری‌های داخلی</dd></div><div><dt>نوع ویزیت</dt><dd>حضوری</dd></div><div><dt>مدت نوبت نمونه</dt><dd>۲۰ دقیقه</dd></div></dl>
+<p class="notice">این سایت به مطب واقعی وصل نیست. اطلاعات بیمار نمی‌گیره و نوبتی ارسال یا ذخیره نمی‌شه.</p>
+</aside>
+</div>
+<section id="guide" class="help panel" aria-labelledby="guide-title">
+<div><p class="kicker">راهنما</p><h2 id="guide-title">سؤال‌های متداول</h2></div>
+<div>
+<details><summary>آیا نوبت واقعاً در مطب ثبت می‌شه؟</summary><p>نه. این پروژه نمونه‌کار طراحی و توسعه است و به مطب یا سامانهٔ رزرو واقعی وصل نیست.</p></details>
+<details><summary>اطلاعاتی ذخیره یا ارسال می‌شه؟</summary><p>نه. سایت فرم اطلاعات بیمار نداره و انتخاب‌ها با تازه‌کردن صفحه پاک می‌شن.</p></details>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><p><b>مطب سرو</b> · یک نمونه‌کار تعاملی</p><p>طراحی و توسعه: <a href="https://github.com/Ayda8">آیدا کبیری</a></p></div></footer>
+<script src="assets/booking.js" defer></script>
+</body>
+</html>
