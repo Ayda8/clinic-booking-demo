@@ -41,3 +41,23 @@ footer .wrap{padding-block:22px}footer p{margin:0}footer a{text-underline-offset
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .choice input:disabled+span{background:#f2eff5;color:var(--muted);border-style:dashed;cursor:not-allowed}
 .choice input:disabled+span:hover{border-color:var(--border)}
+
+/* Compact landing area and a visible review row at the point of confirmation. */
+.hero{grid-template-columns:1.04fr 1fr;padding-block:clamp(23px,3.2vw,39px);background:radial-gradient(ellipse at 10% 12%,#e1effc,transparent 58%),linear-gradient(112deg,#eef3ff,#eee7fa 55%,#fcf9ff)}
+.hero h1{font-size:clamp(2.15rem,4.35vw,3.75rem);letter-spacing:-.03em}.hero-art{max-height:300px}
+.hero .cta{box-shadow:0 6px 12px #3a245524}.hero-note{font-size:.875rem}
+.booking-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.time-zone{display:inline-flex;align-items:center;gap:5px;flex:none;color:#3b4e6d;background:#eef3fb;border:1px solid #e0e9f6;line-height:1;border-radius:20px;padding:7px 10px;font-size:.875rem;margin-top:3px}
+.steps{padding:0;gap:0;overflow:hidden;background:#fbf9fd}
+.steps li{min-height:44px;padding:7px 9px}.steps li+li{border-inline-start:1px solid var(--border)}.steps li[aria-current]{background:#f1eafa}
+.options:empty,.options:empty+.slot-legend{display:none}
+.slot-legend{display:none;gap:14px;color:var(--muted);font-size:.875rem;margin-top:8px}.slot-legend span{display:inline-flex;gap:5px;align-items:center}.slot-legend i{width:9px;height:9px;border-radius:3px;background:#fff;border:1px solid #8063a7}.slot-legend span+span i{background:#e8e3ef;border-style:dashed;border-color:#736882}
+.choice input:disabled+span{color:#655c70;background:repeating-linear-gradient(135deg,#f7f5fa 0 6px,#f2eff6 6px 12px);border:1px dashed #aaa1b5}
+.review{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:12px;background:#edf5fc;border:1px solid #dfeaf6;padding:10px 12px;border-radius:14px;margin-top:14px}
+.review-label{font-size:.875rem;font-weight:800;color:#2f4d70}.review .summary{background:none;margin:0;padding:0;color:#294767}.review .primary{margin:0;padding-inline:14px}
+.sidebar{background:linear-gradient(150deg,#f3ecfd 0,#fff 68%)}.sidebar .notice{background:#f7f4fc;border:1px solid #ede5fa;border-radius:12px;padding:10px 12px}
+@media(min-width:751px){.hero .lede{max-width:38ch}}
+@media(max-width:540px){.hero{grid-template-columns:1fr;padding:20px 20px 8px}.hero-art{max-height:170px}.review{grid-template-columns:1fr;gap:7px}}
+@media(max-width:370px){.booking-header{gap:4px;flex-wrap:wrap}.steps li{padding:6px 4px}.time-zone{margin-bottom:2px}}
+
+body[data-booking-mode="db"] .options:not(:empty)+.slot-legend{display:flex}

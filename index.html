@@ -12,7 +12,7 @@
 <body>
 <a href="#booking" class="skip">رفتن به انتخاب نوبت</a>
 <header><div class="wrap nav">
-<a class="brand" href="./"><img src="assets/mark.svg" width="42" height="42" alt=""><span>مطب سرو<small>سامانهٔ نوبت‌دهی تخصص داخلی</small></span></a>
+<a class="brand" href="./"><img src="assets/mark.svg" width="42" height="42" alt=""><span>مطب سرو<small>نوبت‌دهی مطب داخلی</small></span></a>
 <nav aria-label="راهنمای صفحه"><a href="#booking">انتخاب نوبت</a><a href="#guide">راهنما</a></nav>
 <span class="badge" id="mode-label">دموی نمونه‌کار</span>
 </div></header>
@@ -20,23 +20,24 @@
 <section class="hero" aria-labelledby="title">
 <div class="intro">
 <p class="eyebrow"><span aria-hidden="true"></span> نوبت‌دهی آنلاین مطب داخلی</p>
-<h1 id="title">نوبت ویزیت داخلی،<br><em>به انتخاب تو.</em></h1>
-<p class="lede">روز و ساعت مناسب رو پیدا کن، جزئیات رو مرور کن و نوبت نمایشی‌ات رو تأیید کن.</p>
-<a class="cta" href="#booking">انتخاب نوبت <span aria-hidden="true">↓</span></a>
+<h1 id="title">ویزیت داخلی،<br><em>به انتخاب تو.</em></h1>
+<p class="lede">زمان‌های آزاد مطب رو ببین. روز و ساعت مناسب رو انتخاب کن و قبل از ثبت، جزئیات نوبت رو مرور کن.</p>
+<a class="cta" href="#booking">مشاهدهٔ زمان‌ها <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-5-5 5 5 5-5"/></svg></a>
 <p class="hero-note">بدون ثبت‌نام و بدون دریافت اطلاعات شخصی</p>
 </div>
 <img class="hero-art" src="assets/calendar.svg" alt="" width="580" height="410">
 </section>
 <div class="grid">
 <section class="panel" aria-labelledby="booking">
-<p class="kicker">رزرو نوبت</p><h2 id="booking" tabindex="-1">چه زمانی برات مناسبه؟</h2>
+<div class="booking-header"><div><p class="kicker">رزرو نوبت</p><h2 id="booking" tabindex="-1">چه زمانی برات مناسبه؟</h2></div><span class="time-zone"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg> وقت تهران</span></div>
 <ol class="steps" aria-label="مراحل رزرو"><li aria-current="step"><b>۱</b> انتخاب روز</li><li><b>۲</b> انتخاب ساعت</li><li><b>۳</b> تأیید</li></ol>
-<p class="sub">زمان‌ها به وقت تهران نمایش داده می‌شن.</p>
 <form id="booking-form">
 <fieldset><legend>روز مراجعه</legend><div class="options" id="days"></div></fieldset>
-<fieldset id="time-field"><legend>ساعت ویزیت</legend><p class="empty" id="empty-times">زمان‌های آزاد پس از انتخاب روز اینجا نمایش داده می‌شن.</p><div class="options" id="times"></div></fieldset>
-<p class="summary" id="summary" aria-live="polite">اول یک روز رو انتخاب کن.</p>
+<fieldset id="time-field"><legend>ساعت ویزیت</legend><p class="empty" id="empty-times">زمان‌های آزاد پس از انتخاب روز اینجا نمایش داده می‌شن.</p><div class="options" id="times"></div><p class="slot-legend" aria-hidden="true"><span><i></i> آزاد</span><span><i></i> رزرو شده</span></p></fieldset>
+<div class="review">
+<div><p class="review-label">خلاصهٔ نوبت</p><p class="summary" id="summary" aria-live="polite">اول یک روز رو انتخاب کن.</p></div>
 <button class="primary" type="submit" id="reserve" disabled>تأیید نوبت نمایشی</button>
+</div>
 </form>
 <section class="confirm" id="confirmation" tabindex="-1" hidden>
 <h3>نوبت نمایشی ثبت شد</h3><p id="receipt"></p><button class="secondary" type="button" id="reset">انتخاب نوبت جدید</button>
