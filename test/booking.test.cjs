@@ -10,14 +10,15 @@ class Element {
   removeAttribute(name) { delete this[name]; }
   classList = { toggle() {} };
   append(...items) { this.children.push(...items); }
+  querySelectorAll() { return []; }
   replaceChildren(...items) { this.children = items; }
   addEventListener(type, cb) { this.events[type] = cb; }
-  emit(type, target = {}) { this.events[type]({ target, preventDefault() {} }); }
+  emit(type, target = {}) { return this.events[type]({ target, preventDefault() {} }); }
   focus() { this.focused = true; }
   reset() {}
   querySelector() { return this.children[0].children[0]; }
 }
-const setup = () => {
+const setup = (fetch) => {
   const elements = Object.fromEntries([...html.matchAll(/<([a-z]+)[^>]*\sid="([^"]+)"[^>]*>/g)].map(([tag, markup, id]) => {
      const node = new Element();
      node.hidden = /\s+hidden(?=\s|>)/.test(tag);
@@ -25,7 +26,7 @@ const setup = () => {
      return [id, node];
   }));
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../assets/booking.js'), 'utf8'), {
-    document: { getElementById: id => elements[id], createElement: () => new Element(), querySelectorAll: () => [new Element(), new Element(), new Element()] },
+    fetch, document: { body: { dataset: { bookingMode: fetch ? 'db' : '' } }, getElementById: id => elements[id], createElement: () => new Element(), querySelectorAll: () => [new Element(), new Element(), new Element()] },
     Date, Intl,
   });
   return elements;
@@ -61,4 +62,24 @@ test('confirms, focuses confirmation, and returns to a clean booking form', () =
   assert(el.reserve.disabled);
   assert.equal(el['booking-form'].hidden,false);
   assert(el.days.children[0].children[0].focused);
+});
+
+test('database mode disables seeded slots and shows a booking reference', async () => {
+  const calls = [];
+  const el = setup(async (url, options) => {
+    calls.push([url,options]);
+    if(url.endsWith('/slots'))return {ok:true,json:async()=>({slots:[
+      {id:1,visit_date:'2026-12-15',visit_time:'09:00',available:false},
+      {id:2,visit_date:'2026-12-15',visit_time:'09:20',available:true}
+    ]})};
+    return {ok:true,status:201,json:async()=>({reference:'SARV-SAMPLE'})};
+  });
+  await new Promise(resolve=>setImmediate(resolve));
+  el.days.emit('change',{value:'0'});
+  assert.equal(el.times.children[0].children[0].disabled,true);
+  el.times.emit('change',{value:'2'});
+  await el['booking-form'].emit('submit');
+  assert.equal(JSON.parse(calls[1][1].body).slot_id,2);
+  assert.equal(el.confirmation.hidden,false);
+  assert.equal(el.receipt.children.at(-1).textContent,'SARV-SAMPLE');
 });

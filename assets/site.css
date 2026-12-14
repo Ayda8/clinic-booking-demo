@@ -39,3 +39,5 @@ footer .wrap{padding-block:22px}footer p{margin:0}footer a{text-underline-offset
 @media(max-width:540px){nav{display:none}.brand small{max-width:20ch}.hero{grid-template-columns:1fr;padding:20px 20px 8px;border-radius:22px;margin-top:14px}.hero-art{max-height:175px;margin:2px auto 0}.help{grid-template-columns:1fr}.panel{border-radius:19px}}
 @media(max-width:370px){.options{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{font-size:.82rem}.steps b{min-width:20px;height:20px}.nav,footer .wrap{gap:8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.choice input:disabled+span{background:#f2eff5;color:var(--muted);border-style:dashed;cursor:not-allowed}
+.choice input:disabled+span:hover{border-color:var(--border)}

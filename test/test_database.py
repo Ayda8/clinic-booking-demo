@@ -1,0 +1,77 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Barrier, Thread
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+import unittest
+
+from backend.server import Store, make_server
+
+
+def today():
+    return date(2026, 12, 14)
+
+
+class BookingAPI(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path = Path(self.temp.name) / "demo.sqlite3"
+        self.store = Store(self.path, today)
+        self.server = make_server(self.store, 0)
+        self.addCleanup(self.server.server_close)
+        self.thread = Thread(target=self.server.serve_forever)
+        self.thread.start()
+        self.addCleanup(self.thread.join)
+        self.addCleanup(self.server.shutdown)
+        self.base = f"http://127.0.0.1:{self.server.server_port}"
+
+    def request(self, path, payload=None):
+        data = None if payload is None else json.dumps(payload).encode()
+        target = Request(self.base + path, data=data, headers={"Content-Type": "application/json"})
+        try:
+            with urlopen(target, timeout=5) as reply:
+                return reply.status, json.load(reply)
+        except HTTPError as reply:
+            with reply:
+                return reply.code, json.load(reply)
+
+    def test_seed_validation_and_private_storage(self):
+        status, response = self.request("/api/slots")
+        self.assertEqual(status, 200)
+        rows = response["slots"]
+        self.assertEqual(len(rows), 16)
+        self.assertEqual(sum(not row["available"] for row in rows), 4)
+        occupied = next(row["id"] for row in rows if not row["available"])
+        for value in (True, "1", 0, 2**64):
+            self.assertEqual(self.request("/api/bookings", {"slot_id": value})[0], 400)
+        self.assertEqual(self.request("/api/bookings", {"slot_id": 900000})[0], 404)
+        self.assertEqual(self.request("/api/bookings", {"slot_id": occupied})[0], 409)
+        self.assertEqual(self.request("/.data/sarv.sqlite3")[0], 404)
+
+    def test_concurrent_bookings_and_persistence(self):
+        first = next(row["id"] for row in self.store.slots() if row["available"])
+        together = Barrier(2)
+
+        def reserve():
+            together.wait(timeout=3)
+            return self.request("/api/bookings", {"slot_id": first})
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(lambda _: reserve(), range(2)))
+        self.assertEqual(sorted(status for status, _ in outcomes), [201, 409])
+        reference = next(body["reference"] for status, body in outcomes if status == 201)
+        self.assertTrue(reference.startswith("SARV-"))
+        reopened = Store(self.path, today)
+        self.assertFalse(next(row["available"] for row in reopened.slots() if row["id"] == first))
+        with reopened.connect() as conn:
+            self.assertEqual(conn.execute(
+                "SELECT reference FROM bookings WHERE slot_id = ?", (first,)
+            ).fetchone()["reference"], reference)
+
+
+if __name__ == "__main__":
+    unittest.main()

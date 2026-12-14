@@ -10,11 +10,28 @@
 
 ## Try it
 
-Download the repository and open `index.html`. No dependencies, build step, backend, or external requests are needed to run it.
+Download the repository and open `index.html`. No dependencies, build step, backend, or automatic external requests are needed in this static mode.
 
 1. Choose a day and see the available sample times.
 2. Select a time and review the exact appointment details.
 3. Confirm the demo appointment, then start over to try another date.
+
+## Run the database demo
+
+From the repository folder, run `python backend/server.py` (or `py -3 backend/server.py` on Windows with Python 3.10+). Open **http://127.0.0.1:8000/**. No external Python packages are needed.
+
+- The server seeds four days of fictional appointment times and one unavailable time per day. The seed varies by date and is repeatable.
+- The same interface now shows unavailable times, saves a booking in SQLite, and returns a demo reference. Reloading does not free the slot.
+- SQLite enforces one booking per slot. Concurrent requests for the same slot produce one successful booking and one `409 Conflict`.
+- Data is stored locally in `.data/sarv.sqlite3`. Use `--db path/to/another.sqlite3` for a fresh demo. No patient information is collected.
+- This is a local demo server, not a production deployment. GitHub Pages serves only the static mode; it cannot run the Python backend.
+
+### API
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/slots` | List the four-day schedule and availability |
+| POST | `/api/bookings` | Accept `{"slot_id": 1}`; return a demo reference or a conflict |
 
 ## Design and engineering
 
@@ -27,9 +44,10 @@ Download the repository and open `index.html`. No dependencies, build step, back
 
 ```sh
 node --test
+python -m unittest discover -s test -p 'test_*.py'
 ```
 
-The tests cover the booking state transitions, guard against invalid day/time combinations, and check confirmation and reset behavior.
+Tests cover booking state, seeded data, request validation, persistence, and concurrent attempts to book one slot.
 
 ## Publish to GitHub Pages
 
