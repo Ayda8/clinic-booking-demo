@@ -24,6 +24,7 @@ TIMES = (
     ("15:00", "15:20", "16:00", "16:40"),
 )
 ASSETS = {
+    "/assets/sarv-consultation.webp": "image/webp",
     "/assets/site.css": "text/css; charset=utf-8",
     "/assets/booking.js": "text/javascript; charset=utf-8",
     "/assets/mark.svg": "image/svg+xml",

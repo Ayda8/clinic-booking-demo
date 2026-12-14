@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="نمونه‌کار تعاملی طراحی سایت نوبت‌دهی مطب داخلی؛ بدون رزرو واقعی و بدون دریافت اطلاعات بیمار.">
-<meta name="theme-color" content="#f5f7f3">
+<meta name="theme-color" content="#f8f5ed">
 <title>مطب سرو | نوبت‌دهی نمایشی</title>
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
@@ -13,23 +13,51 @@
 <a href="#booking" class="skip">رفتن به انتخاب نوبت</a>
 <header><div class="wrap nav">
 <a class="brand" href="./"><img src="assets/mark.svg" width="42" height="42" alt=""><span>مطب سرو<small>نوبت‌دهی مطب داخلی</small></span></a>
-<nav aria-label="راهنمای صفحه"><a href="#booking">انتخاب نوبت</a><a href="#guide">راهنما</a></nav>
+<nav aria-label="راهنمای صفحه"><a href="#services">خدمات مطب</a><a href="#booking">انتخاب نوبت</a><a href="#guide">راهنما</a></nav>
 <span class="badge" id="mode-label">دموی نمونه‌کار</span>
 </div></header>
 <main class="wrap">
 <section class="hero" aria-labelledby="title">
 <div class="intro">
-<p class="eyebrow"><span aria-hidden="true"></span> نوبت‌دهی آنلاین مطب داخلی</p>
-<h1 id="title">ویزیت داخلی،<br><em>به انتخاب تو.</em></h1>
-<p class="lede">زمان‌های آزاد مطب رو ببین. روز و ساعت مناسب رو انتخاب کن و قبل از ثبت، جزئیات نوبت رو مرور کن.</p>
-<a class="cta" href="#booking">مشاهدهٔ زمان‌ها <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-5-5 5 5 5-5"/></svg></a>
+<p class="eyebrow"><span aria-hidden="true"></span> مطب سرو · بیماری‌های داخلی</p>
+<h1 id="title">برای سلامتی‌تان<br><em>وقت بگذارید.</em></h1>
+<p class="lede">برای ویزیت داخلی، پیگیری دوره‌ای یا مرور نتیجهٔ آزمایش، زمان مناسب خودتان را انتخاب کنید.</p>
+<a class="cta" href="#booking">مشاهدهٔ نوبت‌ها <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-5-5 5 5 5-5"/></svg></a> <a class="quiet-action" href="#services">خدمات مطب</a>
 <p class="hero-note">بدون ثبت‌نام و بدون دریافت اطلاعات شخصی</p>
 </div>
-<img class="hero-art" src="assets/calendar.svg" alt="" width="580" height="410">
+<figure class="hero-photo">
+  <img src="assets/sarv-consultation.webp" alt="" width="1400" height="933" fetchpriority="high">
+  <figcaption>تصویرسازی · مطب و افراد فرضی</figcaption>
+</figure>
+<svg class="hero-wave" aria-hidden="true" focusable="false" viewBox="0 0 1200 80" preserveAspectRatio="none">
+  <path d="M0 39C169 6 292 57 479 52c222-7 318-60 465-45 95 9 170 25 256 26v47H0Z" fill="#adba9d"/>
+  <path d="M0 58c240-62 404 24 637 8 237-16 351-51 563-23v37H0Z" fill="#f8f5ed"/>
+</svg>
+</section>
+<section class="services" id="services" aria-labelledby="services-title">
+  <div class="section-intro">
+    <p class="kicker">خدمات نمونه</p>
+    <h2 id="services-title">برای چه مراجعه‌ای نوبت می‌گیرید؟</h2>
+    <p>این سه خدمت صرفاً برای نمایش طراحی سایت‌اند.</p>
+  </div>
+  <div class="service-grid">
+    <article class="service">
+      <svg aria-hidden="true" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v5a4 4 0 1 0 8 0V4M4 4h3m6 0h3m-6 9v2a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="11" r="2"/></svg>
+      <h3>ویزیت داخلی</h3><p>برای مراجعهٔ اول و گفت‌وگو دربارهٔ دلیل مراجعه.</p>
+    </article>
+    <article class="service">
+      <svg aria-hidden="true" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 3v6m8-6v6M4 11h16m-11 4 2 2 4-4"/></svg>
+      <h3>ویزیت پیگیری</h3><p>برای ادامهٔ گفت‌وگو بعد از یک مراجعهٔ قبلی.</p>
+    </article>
+    <article class="service">
+      <svg aria-hidden="true" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h7l4 4v14H5V3h3Zm7 0v5h4M8 12h8m-8 4h6"/></svg>
+      <h3>بررسی نتایج آزمایش</h3><p>برای مرور نتیجهٔ آزمایش در یک ویزیت حضوری.</p>
+    </article>
+  </div>
 </section>
 <div class="grid">
 <section class="panel" aria-labelledby="booking">
-<div class="booking-header"><div><p class="kicker">رزرو نوبت</p><h2 id="booking" tabindex="-1">چه زمانی برات مناسبه؟</h2></div><span class="time-zone"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg> وقت تهران</span></div>
+<div class="booking-header"><div><p class="kicker">رزرو نوبت</p><h2 id="booking" tabindex="-1">چه زمانی برایتان مناسب است؟</h2></div><span class="time-zone"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg> وقت تهران</span></div>
 <ol class="steps" aria-label="مراحل رزرو"><li aria-current="step"><b>۱</b> انتخاب روز</li><li><b>۲</b> انتخاب ساعت</li><li><b>۳</b> تأیید</li></ol>
 <form id="booking-form">
 <fieldset><legend>روز مراجعه</legend><div class="options" id="days"></div></fieldset>
