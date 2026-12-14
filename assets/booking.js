@@ -31,10 +31,9 @@ const bookingPage = (() => {
   }
 
   function sample(){
-    const first = new Date(J.dateISO(new Date())+'T09:00:00Z');
-    for(let i=1;i<=4;i++){
-      const date=J.dateISO(new Date(first.getTime()+i*86400000));
-      schedule.set(date,doctor.times.map((time,j)=>({id:time,time,available:j!==i%4})));
+    for(const row of J.sampleSlots(doctorId)){
+      if(!schedule.has(row.visit_date))schedule.set(row.visit_date,[]);
+      schedule.get(row.visit_date).push({id:row.id,time:row.visit_time,available:row.available});
     }
   }
 

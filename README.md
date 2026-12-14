@@ -6,6 +6,10 @@
 
 ## Preview
 
+![Sarv Clinic homepage with the Free consultation shortcut](docs/home-consultation.webp)
+
+![Reception dashboard showing the daily schedule and booking filters](docs/reception-dashboard.webp)
+
 ![Clinician selection page with three fictional practitioners](docs/doctor-selection.webp)
 
 ![Simulated payment review page for Sarv Clinic](docs/payment-review.webp)
@@ -34,6 +38,10 @@ From the repository folder, run `python backend/server.py` (or `py -3 backend/se
 ### Manage an appointment
 
 The local database mode has a self-service page (`manage.html`). A confirmed demo booking can move to an available slot with the same clinician without changing its code. Failed moves preserve the original booking. Cancellation keeps a cancelled receipt and releases the slot. The tracking code grants access in this localhost demo; this is not a production authentication model.
+
+### Reception dashboard
+
+Open [Reception](reception.html) from the home-page footer. The schedule can be filtered by day, physician or free consultation, and booking status. The three counters summarize the selected day and service; the status filter narrows the rows only. In database mode, use **Refresh schedule** after making or cancelling a booking. Static mode uses clearly labeled sample data. This portfolio view displays only times, service names, and occupancy; no patient records or tracking codes are shown. It is not a production staff portal.
 
 ### API
 

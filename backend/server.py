@@ -27,8 +27,9 @@ DOCTORS = {
     "results": ("17:00", "24:00", ("17:20", "17:40", "18:00", "18:40")),
 }
 PAGES = {"/": "index.html", **{"/" + name + ".html": name + ".html"
-         for name in ("index", "doctors", "booking", "payment", "receipt", "manage")}}
+         for name in ("index", "doctors", "booking", "payment", "receipt", "manage", "reception")}}
 ASSETS = {
+    "/assets/reception.js": "text/javascript; charset=utf-8",
     "/assets/manage.js": "text/javascript; charset=utf-8",
     "/assets/journey.js": "text/javascript; charset=utf-8",
     "/assets/payment.js": "text/javascript; charset=utf-8",

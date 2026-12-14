@@ -58,7 +58,7 @@ class BookingAPI(unittest.TestCase):
         self.assertTrue(all(len(rows) == 16 for rows in schedules))
         self.assertEqual(len({slot["id"] for rows in schedules for slot in rows}), 48)
         self.assertEqual(self.request("/api/slots?doctor=unknown")[0], 400)
-        for page in ("doctors", "booking", "payment", "receipt"):
+        for page in ("doctors", "booking", "payment", "receipt", "reception"):
             with urlopen(self.base + "/" + page + ".html") as response:
                 self.assertIn(b'data-booking-mode="db"', response.read())
 

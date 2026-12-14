@@ -28,6 +28,13 @@ const sarvJourney = (() => {
   const timeText = (date,time) => persian.format(new Date(date+'T09:00:00Z'))+'، ساعت '+digits(time);
   const link = (page, params) => page+'?'+new URLSearchParams(params);
   const db = document.body?.dataset.bookingMode === 'db';
+  function sampleSlots(key){
+    const first = new Date(dateISO(new Date())+'T09:00:00Z');
+    return Array.from({length:4},(_,j)=>{
+      const i=j+1, visit_date=dateISO(new Date(first.getTime()+i*86400000));
+      return doctors.get(key).times.map((time,n)=>({id:time,visit_date,visit_time:time,available:n!==i%4}));
+    }).flat();
+  }
   async function book(slot) {
     if(db){
       const response=await fetch('./api/bookings',{
@@ -45,5 +52,5 @@ const sarvJourney = (() => {
     document.getElementById('first-step-label').textContent='خدمت';
     document.getElementById('receipt-step-number').textContent='۳';
   }
-  return {doctors,query,doctor,dateISO,validDate,timeText,digits,link,db,book,freeSteps};
+  return {doctors,query,doctor,dateISO,validDate,timeText,digits,link,db,book,freeSteps,sampleSlots};
 })();

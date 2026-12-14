@@ -105,3 +105,18 @@ nav a[aria-current="page"]{color:#344a33;font-weight:800;text-decoration:underli
 @media (min-width:541px) and (max-width:760px){.nav nav a:first-child,.nav nav a:nth-child(3){display:none}.nav nav{gap:12px}}
 
 .journey-steps:has(li[hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.reception-metrics,.reception-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.reception-metrics{margin-block:16px}
+.reception-metrics .panel{padding:14px 18px}.reception-metrics span{display:block;color:var(--muted);font-size:.87rem}
+.reception-metrics strong{color:#40563d;font-size:1.75rem;line-height:1.5}
+.reception-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.reception-filters label{display:grid;gap:5px;font-weight:700;font-size:.86rem}
+.reception-filters select{width:100%;min-height:44px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:6px;color:inherit;font:inherit}
+.reception .notice{margin-block:14px}
+.reception-table table{width:100%;border-collapse:collapse;text-align:start}
+.reception-table th,.reception-table td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--border)}
+.reception-table th{color:#3b4e36;background:#edf0e7;font-size:.88rem}
+.reception-table td{font-size:.9rem}.reception-table .badge{white-space:nowrap}
+.reception-table .is-booked{background:#f5e8d7;color:#714319}
+@media(max-width:540px){.reception-filters{grid-template-columns:1fr}.reception-metrics{gap:6px}.reception-metrics .panel{padding:10px}.reception-toolbar button{min-width:0}.reception-table td,.reception-table th{padding:8px 4px}}
