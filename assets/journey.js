@@ -1,0 +1,31 @@
+'use strict';
+
+const sarvJourney = (() => {
+  const doctors = new Map([
+    ['internal', {name:'دکتر نیک‌روش', times:['09:00','09:20','10:00','10:40']}],
+    ['followup', {name:'دکتر رادمنش', times:['14:00','14:20','15:00','15:40']}],
+    ['results', {name:'دکتر فرهمند', times:['17:20','17:40','18:00','18:40']}]
+  ]);
+  const query = new URLSearchParams(location.search);
+  const doctor = query.get('doctor');
+  const persian = new Intl.DateTimeFormat('fa-IR-u-ca-persian',{
+    timeZone:'Asia/Tehran', weekday:'long', day:'numeric', month:'long', year:'numeric'
+  });
+  const calendar = new Intl.DateTimeFormat('en-CA',{
+    timeZone:'Asia/Tehran', year:'numeric', month:'2-digit', day:'2-digit'
+  });
+  const digits = s => s.replace(/[0-9]/g, n => '۰۱۲۳۴۵۶۷۸۹'[Number(n)]);
+  function dateISO(date){
+    const value = Object.fromEntries(calendar.formatToParts(date).map(p=>[p.type,p.value]));
+    return [value.year,value.month,value.day].join('-');
+  }
+  function validDate(value){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
+    const date = new Date(value+'T09:00:00Z');
+    return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0,10) === value;
+  }
+  const timeText = (date,time) => persian.format(new Date(date+'T09:00:00Z'))+'، ساعت '+digits(time);
+  const link = (page, params) => page+'?'+new URLSearchParams(params);
+  const db = document.body?.dataset.bookingMode === 'db';
+  return {doctors,query,doctor,dateISO,validDate,timeText,digits,link,db};
+})();

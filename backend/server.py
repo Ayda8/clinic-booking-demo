@@ -6,10 +6,10 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
-import random
+import re
 import secrets
 import sqlite3
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,11 +19,17 @@ try:
 except ZoneInfoNotFoundError:  # Python on Windows may lack the IANA database.
     TEHRAN = timezone(timedelta(hours=3, minutes=30))
 
-TIMES = (
-    ("09:00", "09:20", "10:00", "10:40"),
-    ("15:00", "15:20", "16:00", "16:40"),
-)
+# Demo clinicians have disjoint hours, preserving existing slot IDs and bookings.
+DOCTORS = {
+    "internal": ("00:00", "12:00", ("09:00", "09:20", "10:00", "10:40")),
+    "followup": ("12:00", "17:00", ("14:00", "14:20", "15:00", "15:40")),
+    "results": ("17:00", "24:00", ("17:20", "17:40", "18:00", "18:40")),
+}
+PAGES = {"/": "index.html", **{"/" + name + ".html": name + ".html"
+         for name in ("index", "doctors", "booking", "payment", "receipt")}}
 ASSETS = {
+    "/assets/journey.js": "text/javascript; charset=utf-8",
+    "/assets/payment.js": "text/javascript; charset=utf-8",
     "/assets/site.css": "text/css; charset=utf-8",
     "/assets/booking.js": "text/javascript; charset=utf-8",
     "/assets/mark.svg": "image/svg+xml",
@@ -57,14 +63,13 @@ class Store:
             with conn:
                 yield conn
 
-    def slots(self):
+    def slots(self, doctor="internal"):
+        start, end, times = DOCTORS[doctor]
         today = self.today()
         dates = [today + timedelta(days=n) for n in range(1, 5)]
         with self.connect() as conn:
             for day in dates:
                 stamp = day.isoformat()
-                rng = random.Random(stamp)
-                times = rng.choice(TIMES)
                 for time in times:
                     added = conn.execute(
                         "INSERT OR IGNORE INTO slots (visit_date, visit_time) VALUES (?, ?)",
@@ -74,14 +79,15 @@ class Store:
                     if added.rowcount == 1 and time == times[1]:
                         conn.execute(
                             "INSERT INTO bookings (slot_id, reference, source) VALUES (?, ?, 'seed')",
-                            (added.lastrowid, "SAMPLE-" + stamp),
+                            (added.lastrowid, f"SAMPLE-{doctor}-{stamp}"),
                         )
             rows = conn.execute(
                 """SELECT s.id, s.visit_date, s.visit_time, b.slot_id IS NULL AS available
                    FROM slots s LEFT JOIN bookings b ON b.slot_id = s.id
                    WHERE s.visit_date BETWEEN ? AND ?
+                     AND s.visit_time >= ? AND s.visit_time < ?
                    ORDER BY s.visit_date, s.visit_time""",
-                (dates[0].isoformat(), dates[-1].isoformat()),
+                (dates[0].isoformat(), dates[-1].isoformat(), start, end),
             )
             return [dict(row, available=bool(row["available"])) for row in rows]
 
@@ -108,6 +114,21 @@ class Store:
             return reference
 
 
+    def receipt(self, reference):
+        with self.connect() as conn:
+            row = conn.execute(
+                """SELECT s.visit_date, s.visit_time FROM bookings b
+                   JOIN slots s ON s.id = b.slot_id
+                   WHERE b.reference = ? AND b.source = 'demo'""",
+                (reference,),
+            ).fetchone()
+            if row is None:
+                return None
+            doctor = next(key for key, (start, end, _) in DOCTORS.items()
+                          if start <= row["visit_time"] < end)
+            return dict(row, doctor=doctor, reference=reference)
+
+
 def make_server(store, port):
     class Handler(BaseHTTPRequestHandler):
         def respond(self, status, data, kind):
@@ -123,11 +144,20 @@ def make_server(store, port):
             self.respond(status, json.dumps(data).encode(), "application/json")
 
         def do_GET(self):
-            path = urlsplit(self.path).path
+            parsed = urlsplit(self.path)
+            path = parsed.path
             if path == "/api/slots":
-                return self.json(HTTPStatus.OK, {"slots": store.slots()})
-            if path in ("/", "/index.html"):
-                html = (ROOT / "index.html").read_text(encoding="utf-8")
+                doctor = parse_qs(parsed.query).get("doctor", ["internal"])[0]
+                if doctor not in DOCTORS:
+                    return self.json(HTTPStatus.BAD_REQUEST, {"error": "unknown_doctor"})
+                return self.json(HTTPStatus.OK, {"slots": store.slots(doctor)})
+            if match := re.fullmatch(r"/api/bookings/(SARV-[A-F0-9]{16})", path):
+                receipt = store.receipt(match[1])
+                if receipt is None:
+                    return self.json(HTTPStatus.NOT_FOUND, {"error": "unknown_booking"})
+                return self.json(HTTPStatus.OK, receipt)
+            if path in PAGES:
+                html = (ROOT / PAGES[path]).read_text(encoding="utf-8")
                 html = html.replace("<body>", '<body data-booking-mode="db">', 1)
                 return self.respond(HTTPStatus.OK, html.encode(), "text/html; charset=utf-8")
             if path in ASSETS:

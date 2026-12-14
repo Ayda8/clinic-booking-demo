@@ -3,83 +3,78 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+
 class Element {
   constructor() { this.children = []; this.events = {}; this.hidden = false; this.disabled = false; }
-  setAttribute(name,value) { this[name]=value; }
-  removeAttribute(name) { delete this[name]; }
-  classList = { toggle() {} };
   append(...items) { this.children.push(...items); }
-  querySelectorAll() { return []; }
   replaceChildren(...items) { this.children = items; }
   addEventListener(type, cb) { this.events[type] = cb; }
   emit(type, target = {}) { return this.events[type]({ target, preventDefault() {} }); }
-  focus() { this.focused = true; }
-  reset() {}
-  querySelector() { return this.children[0].children[0]; }
 }
-const setup = (fetch) => {
-  const elements = Object.fromEntries([...html.matchAll(/<([a-z]+)[^>]*\sid="([^"]+)"[^>]*>/g)].map(([tag, markup, id]) => {
-     const node = new Element();
-     node.hidden = /\s+hidden(?=\s|>)/.test(tag);
-     node.disabled = /\s+disabled(?=\s|>)/.test(tag);
-     return [id, node];
-  }));
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../assets/booking.js'), 'utf8'), {
-    fetch, document: { body: { dataset: { bookingMode: fetch ? 'db' : '' } }, getElementById: id => elements[id], createElement: () => new Element(), querySelectorAll: () => [new Element(), new Element(), new Element()] },
-    Date, Intl,
+
+function setup(page, search, {fetch, database=false}={}) {
+  const elements=Object.fromEntries([...read(page+'.html').matchAll(/\sid="([^"]+)"/g)].map(([,id])=>[id,new Element()]));
+  const moves=[];
+  const loc={search,assign:url=>moves.push(url),replace:url=>moves.push(url)};
+  const ctx=vm.createContext({
+    fetch,location:loc,Date,Intl,URLSearchParams,crypto:require('node:crypto').webcrypto,
+    document:{body:{dataset:{bookingMode:database?'db':''}},getElementById:id=>elements[id],
+      createElement:()=>new Element(),querySelector:()=>new Element()},
   });
-  return elements;
-};
-test('requires a valid time and resets after changing the day', () => {
-  const el=setup();
+  vm.runInContext(read('assets/journey.js'),ctx);
+  const loaded=vm.runInContext(read(page==='booking'?'assets/booking.js':'assets/payment.js'),ctx);
+  return {elements,moves,loaded};
+}
+const field=(label)=>label.children[0];
+
+test('choose a clinician and time, and forward the selection to payment', async ()=>{
+  const {elements:el,moves,loaded}=setup('booking','?doctor=results');
+  await loaded;
+  assert.equal(el.doctor.textContent,'دکتر فرهمند');
   assert.equal(el.days.children.length,4);
+  el.days.emit('change',{value:field(el.days.children[0]).value});
   assert(el.reserve.disabled);
-  el.days.emit('change',{value:'0'});
-  assert.equal(el['time-field'].hidden,false);
-  el.times.emit('change',{value:'09:20'});
-  assert.match(el.summary.textContent,/۰۹:۲۰/);
+  assert.equal(el.times.children.filter(l=>field(l).disabled).length,1);
+  const first=field(el.times.children[0]);
+  el.times.emit('change',{value:first.value});
   assert.equal(el.reserve.disabled,false);
-  el.days.emit('change',{value:'1'});
-  assert(el.reserve.disabled);
-  assert.equal(el.times.children[0].children[0].value,'15:00');
-  el.times.emit('change',{value:'09:20'});
   el['booking-form'].emit('submit');
-  assert(el.confirmation.hidden);
-});
-test('confirms, focuses confirmation, and returns to a clean booking form', () => {
-  const el=setup();
-  el.days.emit('change',{value:'1'});
-  el.times.emit('change',{value:'15:00'});
-  el['booking-form'].emit('submit');
-  assert(el['booking-form'].hidden);
-  assert.equal(el.confirmation.hidden,false);
-  assert(el.confirmation.focused);
-  assert.match(el.receipt.textContent,/۱۵:۰۰/);
-  el.reset.emit('click');
-  assert(el.confirmation.hidden);
-  assert.equal(el['empty-times'].hidden,false);
+  assert.match(moves[0],/^payment.html\?doctor=results/);
+  el.days.emit('change',{value:field(el.days.children[1]).value});
   assert(el.reserve.disabled);
-  assert.equal(el['booking-form'].hidden,false);
-  assert(el.days.children[0].children[0].focused);
 });
 
-test('database mode disables seeded slots and shows a booking reference', async () => {
-  const calls = [];
-  const el = setup(async (url, options) => {
-    calls.push([url,options]);
-    if(url.endsWith('/slots'))return {ok:true,json:async()=>({slots:[
-      {id:1,visit_date:'2026-12-15',visit_time:'09:00',available:false},
-      {id:2,visit_date:'2026-12-15',visit_time:'09:20',available:true}
-    ]})};
-    return {ok:true,status:201,json:async()=>({reference:'SARV-SAMPLE'})};
+test('simulated failure does not book; only successful confirmation posts a slot ID',async()=>{
+  const requests=[];
+  const {elements:el,moves,loaded}=setup('payment','?doctor=followup&date=2026-12-15&time=14%3A00&slot=2',{
+    database:true,
+    fetch:async(url,request)=>{
+      requests.push([url,request]);
+      if(url.includes('slots'))return {ok:true,json:async()=>({slots:[{id:2,visit_date:'2026-12-15',visit_time:'14:00',available:true}]})};
+      return {ok:true,status:201,json:async()=>({reference:'SARV-0123456789ABCDEF'})};
+    },
   });
-  await new Promise(resolve=>setImmediate(resolve));
-  el.days.emit('change',{value:'0'});
-  assert.equal(el.times.children[0].children[0].disabled,true);
-  el.times.emit('change',{value:'2'});
-  await el['booking-form'].emit('submit');
-  assert.equal(JSON.parse(calls[1][1].body).slot_id,2);
-  assert.equal(el.confirmation.hidden,false);
-  assert.equal(el.receipt.children.at(-1).textContent,'SARV-SAMPLE');
+  await loaded;
+  el['pay-fail'].emit('click');
+  assert.equal(moves.length,0);
+  assert.equal(requests.length,1);
+  await el['pay-confirm'].emit('click');
+  assert.equal(requests.length,2);
+  assert.deepEqual(JSON.parse(requests[1][1].body),{slot_id:2});
+  assert.match(moves[0],/^receipt.html\?.*reference=SARV-0123456789ABCDEF/);
+});
+
+test('checkout rejects a lost slot without opening a receipt',async()=>{
+  const {elements:el,moves,loaded}=setup('payment','?doctor=internal&date=2026-12-15&time=09%3A00&slot=3',{
+    database:true,
+    fetch:async(url)=>url.includes('slots')
+      ? {ok:true,json:async()=>({slots:[{id:3,visit_date:'2026-12-15',visit_time:'09:00',available:true}]})}
+      : {ok:false,status:409},
+  });
+  await loaded;
+  await el['pay-confirm'].emit('click');
+  assert.equal(moves.length,0);
+  assert.match(el['payment-status'].textContent,/دیگر آزاد نیست/);
+  assert(el['pay-confirm'].disabled);
 });

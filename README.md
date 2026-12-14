@@ -6,21 +6,24 @@
 
 ## Preview
 
-![Sarv Clinic desktop preview, showing the Persian booking form with a selected date and time](docs/sarv-preview.webp)
+![Clinician selection page with three fictional practitioners](docs/sarv-preview.webp)
+
+![Simulated payment review page for Sarv Clinic](docs/sarv-payment.webp)
 
 ## Try it
 
 Download the repository and open `index.html`. No dependencies, build step, backend, or automatic external requests are needed in this static mode.
 
-1. Choose a day and see the available sample times.
-2. Select a time and review the exact appointment details.
-3. Confirm the demo appointment, then start over to try another date.
+1. Pick a fictional clinician in the directory.
+2. Choose a day and available time, then review the appointment and example price.
+3. Simulate a successful or failed payment. No cards, payment provider, or money are involved.
+4. View the demo receipt with its tracking code. Static mode does not save appointments.
 
 ## Run the database demo
 
 From the repository folder, run `python backend/server.py` (or `py -3 backend/server.py` on Windows with Python 3.10+). Open **http://127.0.0.1:8000/**. No external Python packages are needed.
 
-- The server seeds four days of fictional appointment times and one unavailable time per day. The seed varies by date and is repeatable.
+- The server seeds four days of fictional slots for each of the three clinicians. The clinicians use non-overlapping demo hours, so existing slot IDs and bookings remain valid.
 - The same interface now shows unavailable times, saves a booking in SQLite, and returns a demo reference. Reloading does not free the slot.
 - SQLite enforces one booking per slot. Concurrent requests for the same slot produce one successful booking and one `409 Conflict`.
 - Data is stored locally in `.data/sarv.sqlite3`. Use `--db path/to/another.sqlite3` for a fresh demo. No patient information is collected.
@@ -30,15 +33,16 @@ From the repository folder, run `python backend/server.py` (or `py -3 backend/se
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/api/slots` | List the four-day schedule and availability |
+| GET | `/api/slots?doctor=internal` | List the clinician’s four-day schedule and availability |
 | POST | `/api/bookings` | Accept `{"slot_id": 1}`; return a demo reference or a conflict |
+| GET | `/api/bookings/{reference}` | Retrieve a stored demo receipt by its random code |
 
 ## Design and engineering
 
 - Responsive RTL interface with a warm sage-and-cream palette, a decorative wave, a locally hosted Persian typeface, and layouts for small screens.
 - Localized Persian dates and Tehran time, using the browser’s built-in `Intl.DateTimeFormat`.
-- Native radio inputs and keyboard focus styles. Selecting a different day clears the time; confirmation moves focus to the receipt.
-- Plain HTML, CSS, and JavaScript. No server, personal data, analytics, or third-party scripts.
+- Native radio inputs and keyboard focus styles. Selecting a different day clears the time; confirmation opens a dedicated receipt page.
+- Plain HTML, CSS, and JavaScript on the frontend; Python and SQLite for the optional local demo backend. No personal data, analytics, or third-party scripts.
 
 ## Test
 
@@ -47,7 +51,7 @@ node --test
 python -m unittest discover -s test -p 'test_*.py'
 ```
 
-Tests cover booking state, seeded data, request validation, persistence, and concurrent attempts to book one slot.
+Tests cover clinician schedules, mock payment failure and success, receipt lookup, input validation, and concurrent attempts to book one slot.
 
 ## Publish to GitHub Pages
 

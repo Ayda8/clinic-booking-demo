@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="نمونه‌کار تعاملی طراحی سایت نوبت‌دهی مطب داخلی؛ بدون رزرو واقعی و بدون دریافت اطلاعات بیمار.">
+<meta name="theme-color" content="#f8f5ed">
+<title>انتخاب نوبت | مطب سرو</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a href="#main" class="skip">رفتن به محتوای اصلی</a>
+<header><div class="wrap nav">
+<a class="brand" href="./"><img src="assets/mark.svg" width="42" height="42" alt=""><span>مطب سرو<small>نوبت‌دهی مطب داخلی</small></span></a>
+<nav aria-label="راهنمای صفحه"><a href="./#services">خدمات مطب</a><a href="doctors.html">انتخاب نوبت</a><a href="./#guide">راهنما</a></nav>
+<span class="badge" id="mode-label">دموی نمونه‌کار</span>
+</div></header>
+<main class="wrap journey" id="main"><ol class="journey-steps" aria-label="مراحل رزرو"><li><b>۱</b><span>پزشک</span></li><li aria-current="step"><b>۲</b><span>زمان</span></li><li><b>۳</b><span>پرداخت</span></li><li><b>۴</b><span>رسید</span></li></ol>
+<section class="journey-heading"><p class="kicker">مرحلهٔ دوم</p><h1>زمان ویزیت را انتخاب کنید</h1><p>ساعت‌ها به وقت تهران هستند. پیش از ثبت، جزئیات را دوباره می‌بینید.</p><a class="text-link" href="doctors.html">← انتخاب پزشک دیگر</a></section><div class="grid">
+<section class="panel" aria-labelledby="booking">
+<div class="booking-header"><div><p class="kicker">رزرو نوبت</p><h2 id="booking" tabindex="-1">چه زمانی برایتان مناسب است؟</h2></div><span class="time-zone"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg> وقت تهران</span></div>
+<ol class="steps" aria-label="مراحل رزرو"><li aria-current="step"><b>۱</b> انتخاب روز</li><li><b>۲</b> انتخاب ساعت</li><li><b>۳</b> تأیید</li></ol>
+<form id="booking-form">
+<fieldset><legend>روز مراجعه</legend><div class="options" id="days"></div></fieldset>
+<fieldset id="time-field"><legend>ساعت ویزیت</legend><p class="empty" id="empty-times">زمان‌های آزاد پس از انتخاب روز اینجا نمایش داده می‌شن.</p><div class="options" id="times"></div><p class="slot-legend" aria-hidden="true"><span><i></i> آزاد</span><span><i></i> رزرو شده</span></p></fieldset>
+<div class="review">
+<div><p class="review-label">خلاصهٔ نوبت</p><p class="summary" id="summary" aria-live="polite">اول یک روز رو انتخاب کن.</p></div>
+<button class="primary" type="submit" id="reserve" disabled>ادامه به پرداخت نمایشی</button>
+</div>
+</form>
+<noscript><p>برای انتخاب نوبت در این دمو، جاوااسکریپت مرورگر باید روشن باشه.</p></noscript>
+</section>
+<aside class="panel sidebar" aria-labelledby="doctor">
+<p class="kicker">اطلاعات ویزیت</p>
+<div class="doctor"><span class="avatar" aria-hidden="true">س</span><div><h2 id="doctor">پزشک نمونه</h2><p>پزشک فرضی در نسخهٔ نمایشی</p></div></div>
+<dl><div><dt>تخصص</dt><dd>بیماری‌های داخلی</dd></div><div><dt>نوع ویزیت</dt><dd>حضوری</dd></div><div><dt>مدت نوبت نمونه</dt><dd>۲۰ دقیقه</dd></div></dl>
+<p class="notice" id="data-notice">رزرو نهایی پس از مرحلهٔ پرداخت نمایشی ثبت می‌شود. هیچ دادهٔ پزشکی یا مالی دریافت نمی‌شود.</p>
+</aside>
+</div>
+
+</main>
+<footer><div class="wrap"><p><b>مطب سرو</b> · یک نمونه‌کار تعاملی</p><p>طراحی و توسعه: <a href="https://github.com/Ayda8">آیدا کبیری</a></p></div></footer>
+<script src="assets/journey.js" defer></script>
+<script src="assets/booking.js" defer></script>
+</body>
+</html>

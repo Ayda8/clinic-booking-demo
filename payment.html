@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="نمونه‌کار تعاملی طراحی سایت نوبت‌دهی مطب داخلی؛ بدون رزرو واقعی و بدون دریافت اطلاعات بیمار.">
+<meta name="theme-color" content="#f8f5ed">
+<title>پرداخت نمایشی | مطب سرو</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a href="#main" class="skip">رفتن به محتوای اصلی</a>
+<header><div class="wrap nav">
+<a class="brand" href="./"><img src="assets/mark.svg" width="42" height="42" alt=""><span>مطب سرو<small>نوبت‌دهی مطب داخلی</small></span></a>
+<nav aria-label="راهنمای صفحه"><a href="./#services">خدمات مطب</a><a href="doctors.html">انتخاب نوبت</a><a href="./#guide">راهنما</a></nav>
+<span class="badge" id="mode-label">دموی نمونه‌کار</span>
+</div></header>
+<main class="wrap journey" id="main"><ol class="journey-steps" aria-label="مراحل رزرو"><li><b>۱</b><span>پزشک</span></li><li><b>۲</b><span>زمان</span></li><li aria-current="step"><b>۳</b><span>پرداخت</span></li><li><b>۴</b><span>رسید</span></li></ol>
+<section class="journey-heading"><p class="kicker">مرحلهٔ سوم</p><h1>مرور و پرداخت نمایشی</h1><p>قبل از ثبت نهایی، پزشک، زمان و مبلغ نمونه را بررسی کنید.</p></section>
+<div class="grid checkout-grid"><section class="panel" aria-labelledby="pay-title">
+<p class="notice demo-notice"><b>این درگاه آزمایشی است.</b> پولی جابه‌جا نمی‌شود و نیازی به ورود اطلاعات بانکی نیست.</p>
+<h2 id="pay-title">خلاصهٔ نوبت</h2>
+<dl><div><dt>پزشک</dt><dd id="pay-doctor">—</dd></div><div><dt>زمان ویزیت</dt><dd id="pay-slot">—</dd></div><div><dt>هزینهٔ فرضی ویزیت</dt><dd>۳۵۰٬۰۰۰ تومان</dd></div></dl>
+<p class="summary" id="payment-status" role="status">در حال بررسی نوبت…</p>
+<button class="primary" type="button" id="pay-confirm" disabled>شبیه‌سازی پرداخت موفق</button>
+<button class="secondary pay-failure" type="button" id="pay-fail" disabled>شبیه‌سازی پرداخت ناموفق</button>
+<a class="text-link" id="pay-back" href="doctors.html">← بازگشت به انتخاب نوبت</a>
+</section><aside class="panel sidebar"><p class="kicker">راهنما</p><h2>بعد از تأیید چه می‌شود؟</h2><p class="notice">در حالت دیتابیس، نوبت ذخیره می‌شود و کد پیگیری می‌گیرید. اگر ساعت قبلاً گرفته شده باشد، می‌توانید زمان دیگری انتخاب کنید.</p></aside></div>
+</main>
+<footer><div class="wrap"><p><b>مطب سرو</b> · یک نمونه‌کار تعاملی</p><p>طراحی و توسعه: <a href="https://github.com/Ayda8">آیدا کبیری</a></p></div></footer>
+<script src="assets/journey.js" defer></script>
+<script src="assets/payment.js" defer></script>
+</body>
+</html>

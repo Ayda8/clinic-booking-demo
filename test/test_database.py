@@ -52,6 +52,16 @@ class BookingAPI(unittest.TestCase):
         self.assertEqual(self.request("/api/bookings", {"slot_id": occupied})[0], 409)
         self.assertEqual(self.request("/.data/sarv.sqlite3")[0], 404)
 
+    def test_clinicians_have_separate_slots(self):
+        schedules = [self.request(f"/api/slots?doctor={doctor}")[1]["slots"]
+                     for doctor in ("internal", "followup", "results")]
+        self.assertTrue(all(len(rows) == 16 for rows in schedules))
+        self.assertEqual(len({slot["id"] for rows in schedules for slot in rows}), 48)
+        self.assertEqual(self.request("/api/slots?doctor=unknown")[0], 400)
+        for page in ("doctors", "booking", "payment", "receipt"):
+            with urlopen(self.base + "/" + page + ".html") as response:
+                self.assertIn(b'data-booking-mode="db"', response.read())
+
     def test_concurrent_bookings_and_persistence(self):
         first = next(row["id"] for row in self.store.slots() if row["available"])
         together = Barrier(2)
@@ -65,6 +75,10 @@ class BookingAPI(unittest.TestCase):
         self.assertEqual(sorted(status for status, _ in outcomes), [201, 409])
         reference = next(body["reference"] for status, body in outcomes if status == 201)
         self.assertTrue(reference.startswith("SARV-"))
+        status, receipt = self.request(f"/api/bookings/{reference}")
+        self.assertEqual(status, 200)
+        self.assertEqual(receipt["doctor"], "internal")
+        self.assertEqual(self.request("/api/bookings/SARV-0000000000000000")[0], 404)
         reopened = Store(self.path, today)
         self.assertFalse(next(row["available"] for row in reopened.slots() if row["id"] == first))
         with reopened.connect() as conn:
