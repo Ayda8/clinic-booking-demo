@@ -11,3 +11,9 @@ CREATE TABLE IF NOT EXISTS bookings (
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     source TEXT NOT NULL CHECK (source IN ('seed', 'demo'))
 );
+
+CREATE TABLE IF NOT EXISTS cancelled_bookings (
+    reference TEXT PRIMARY KEY,
+    slot_id INTEGER NOT NULL REFERENCES slots(id),
+    cancelled_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

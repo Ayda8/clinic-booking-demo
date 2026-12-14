@@ -86,6 +86,32 @@ class BookingAPI(unittest.TestCase):
                 "SELECT reference FROM bookings WHERE slot_id = ?", (first,)
             ).fetchone()["reference"], reference)
 
+    def test_move_cancel_and_release_slots(self):
+        starts = self.store.slots("internal")
+        first, second = [row for row in starts if row["available"]][:2]
+        taken = next(row for row in starts if not row["available"])
+        other = next(row for row in self.store.slots("results") if row["available"])
+        status, booked = self.request("/api/bookings", {"slot_id": first["id"]})
+        self.assertEqual(status, 201)
+        route = "/api/bookings/" + booked["reference"]
+
+        self.assertEqual(self.request(route+"/reschedule", {"slot_id": taken["id"]})[0], 409)
+        self.assertEqual(self.request(route+"/reschedule", {"slot_id": other["id"]})[0], 404)
+        self.assertEqual(self.request(route)[1]["slot_id"], first["id"])
+
+        status, moved = self.request(route+"/reschedule", {"slot_id": second["id"]})
+        self.assertEqual(status, 200)
+        self.assertEqual(moved["reference"], booked["reference"])
+        self.assertEqual(moved["slot_id"], second["id"])
+        self.assertTrue(next(x["available"] for x in self.store.slots() if x["id"]==first["id"]))
+
+        status, cancelled = self.request(route+"/cancel", {})
+        self.assertEqual((status, cancelled["status"]), (200, "cancelled"))
+        self.assertEqual(self.request(route)[1]["status"], "cancelled")
+        self.assertEqual(self.request(route+"/reschedule", {"slot_id": first["id"]})[0], 409)
+        self.assertEqual(self.request("/api/bookings", {"slot_id": second["id"]})[0], 201)
+        self.assertEqual(self.request(route)[1]["status"], "cancelled")
+
 
 if __name__ == "__main__":
     unittest.main()

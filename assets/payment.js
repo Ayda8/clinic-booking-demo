@@ -7,6 +7,7 @@
   let doctor=J.doctors.get(J.doctor);
   let date=query.get('date'), time=query.get('time');
   const id=query.get('slot'), reference=query.get('reference');
+  let receiptStatus='confirmed';
   if (J.db) byId('mode-label').textContent='دموی دیتابیس';
   const valid=()=>doctor&&J.validDate(date)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time||'');
   if(byId('receipt-mode')){
@@ -22,7 +23,7 @@
         if(!response.ok){noReceipt();return;}
         const receipt=await response.json();
         doctor=J.doctors.get(receipt.doctor);
-        date=receipt.visit_date;time=receipt.visit_time;
+        date=receipt.visit_date;time=receipt.visit_time;receiptStatus=receipt.status;
       }catch{noReceipt();return;}
     }
     if(!valid()){noReceipt();return;}
@@ -30,6 +31,16 @@
     byId('receipt-doctor').textContent=doctor.name;
     byId('receipt-slot').textContent=J.timeText(date,time);
     byId('receipt-reference').textContent=reference;
+    if(J.db){
+      byId('manage-link').href=J.link('manage.html',{reference});
+      byId('manage-link').hidden=false;
+      if(receiptStatus==='cancelled'){
+        document.querySelector('.receipt-mark').textContent='×';
+        byId('receipt-mode').textContent='این نوبت نمایشی لغو شده است.';
+      }else if(receiptStatus==='past'){
+        byId('receipt-mode').textContent='زمان این نوبت نمایشی گذشته است.';
+      }
+    }
     byId('receipt-details').hidden=false;
     return;
   }

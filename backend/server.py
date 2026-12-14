@@ -26,8 +26,9 @@ DOCTORS = {
     "results": ("17:00", "24:00", ("17:20", "17:40", "18:00", "18:40")),
 }
 PAGES = {"/": "index.html", **{"/" + name + ".html": name + ".html"
-         for name in ("index", "doctors", "booking", "payment", "receipt")}}
+         for name in ("index", "doctors", "booking", "payment", "receipt", "manage")}}
 ASSETS = {
+    "/assets/manage.js": "text/javascript; charset=utf-8",
     "/assets/journey.js": "text/javascript; charset=utf-8",
     "/assets/payment.js": "text/javascript; charset=utf-8",
     "/assets/site.css": "text/css; charset=utf-8",
@@ -44,6 +45,19 @@ class Unavailable(Exception):
 
 class UnknownSlot(Exception):
     pass
+
+
+class UnknownBooking(Exception):
+    pass
+
+
+class Unmodifiable(Exception):
+    pass
+
+
+def doctor_for(time):
+    return next(key for key, (start, end, _) in DOCTORS.items() if start <= time < end)
+
 
 
 class Store:
@@ -114,19 +128,58 @@ class Store:
             return reference
 
 
+    def _active(self, conn, reference):
+        return conn.execute(
+            """SELECT s.id AS slot_id, s.visit_date, s.visit_time
+               FROM bookings b JOIN slots s ON s.id = b.slot_id
+               WHERE b.reference = ? AND b.source = 'demo'""",
+            (reference,),
+        ).fetchone()
+
     def receipt(self, reference):
         with self.connect() as conn:
-            row = conn.execute(
-                """SELECT s.visit_date, s.visit_time FROM bookings b
-                   JOIN slots s ON s.id = b.slot_id
-                   WHERE b.reference = ? AND b.source = 'demo'""",
-                (reference,),
-            ).fetchone()
+            row = self._active(conn, reference)
+            status = "confirmed"
+            if row is None:
+                status = "cancelled"
+                row = conn.execute(
+                    """SELECT s.id AS slot_id, s.visit_date, s.visit_time
+                       FROM cancelled_bookings b JOIN slots s ON s.id = b.slot_id
+                       WHERE b.reference = ?""",
+                    (reference,),
+                ).fetchone()
             if row is None:
                 return None
-            doctor = next(key for key, (start, end, _) in DOCTORS.items()
-                          if start <= row["visit_time"] < end)
-            return dict(row, doctor=doctor, reference=reference)
+            if status == "confirmed" and row["visit_date"] <= self.today().isoformat():
+                status = "past"
+            return dict(row, doctor=doctor_for(row["visit_time"]), reference=reference, status=status)
+
+    def revise(self, reference, target=None):
+        """Cancel (target is None) or move the booking without changing its code."""
+        with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = self._active(conn, reference)
+            if row is None:
+                if conn.execute("SELECT 1 FROM cancelled_bookings WHERE reference = ?", (reference,)).fetchone():
+                    raise Unmodifiable
+                raise UnknownBooking
+            today = self.today()
+            if row["visit_date"] <= today.isoformat():
+                raise Unmodifiable
+            if target is None:
+                conn.execute("INSERT INTO cancelled_bookings (reference, slot_id) VALUES (?, ?)",
+                             (reference, row["slot_id"]))
+                conn.execute("DELETE FROM bookings WHERE reference = ?", (reference,))
+                return
+            candidate = conn.execute("SELECT visit_date, visit_time FROM slots WHERE id = ?", (target,)).fetchone()
+            if (candidate is None or doctor_for(candidate["visit_time"]) != doctor_for(row["visit_time"])
+                    or not today.isoformat() < candidate["visit_date"] <= (today + timedelta(days=4)).isoformat()):
+                raise UnknownSlot
+            if target == row["slot_id"]:
+                return
+            if conn.execute("SELECT 1 FROM bookings WHERE slot_id = ?", (target,)).fetchone():
+                raise Unavailable
+            conn.execute("UPDATE bookings SET slot_id = ? WHERE reference = ?", (target, reference))
 
 
 def make_server(store, port):
@@ -165,7 +218,9 @@ def make_server(store, port):
             self.json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
 
         def do_POST(self):
-            if urlsplit(self.path).path != "/api/bookings":
+            path = urlsplit(self.path).path
+            action = re.fullmatch(r"/api/bookings/(SARV-[A-F0-9]{16})/(cancel|reschedule)", path)
+            if path != "/api/bookings" and action is None:
                 return self.json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
             if self.headers.get_content_type() != "application/json":
                 return self.json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "expected_json"})
@@ -174,16 +229,26 @@ def make_server(store, port):
                 if not 0 < size <= 512:
                     raise ValueError
                 payload = json.loads(self.rfile.read(size))
-                if (not isinstance(payload, dict) or set(payload) != {"slot_id"}
-                        or type(payload["slot_id"]) is not int
-                        or not 0 < payload["slot_id"] < 2**63):
-                    raise ValueError
+                cancelling = action is not None and action[2] == "cancel"
+                if cancelling:
+                    if payload != {}:
+                        raise ValueError
+                else:
+                    if (not isinstance(payload, dict) or set(payload) != {"slot_id"}
+                            or type(payload["slot_id"]) is not int
+                            or not 0 < payload["slot_id"] < 2**63):
+                        raise ValueError
             except (ValueError, UnicodeError):
-                return self.json(HTTPStatus.BAD_REQUEST, {"error": "invalid_slot_id"})
+                return self.json(HTTPStatus.BAD_REQUEST, {"error": "invalid_payload"})
             try:
+                if action:
+                    store.revise(action[1], None if cancelling else payload["slot_id"])
+                    return self.json(HTTPStatus.OK, store.receipt(action[1]))
                 reference = store.book(payload["slot_id"])
-            except UnknownSlot:
-                return self.json(HTTPStatus.NOT_FOUND, {"error": "unknown_slot"})
+            except (UnknownSlot, UnknownBooking):
+                return self.json(HTTPStatus.NOT_FOUND, {"error": "unknown_booking_or_slot"})
+            except Unmodifiable:
+                return self.json(HTTPStatus.CONFLICT, {"error": "booking_not_modifiable"})
             except Unavailable:
                 return self.json(HTTPStatus.CONFLICT, {"error": "slot_unavailable"})
             self.json(HTTPStatus.CREATED, {"reference": reference})

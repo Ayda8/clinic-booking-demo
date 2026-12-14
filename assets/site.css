@@ -92,3 +92,14 @@ footer{background:#e9ecdf;margin-top:24px;border-top:1px solid #dfe4d4}
 .clinician-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.clinician{display:grid;align-content:start;justify-items:start;gap:12px}.clinician p,.handoff p,.receipt-panel>p{color:var(--muted)}.clinician .cta{margin:0}.cta{text-decoration:none}.text-link{display:inline-block;margin-top:12px;color:#40563d;font-weight:700;text-underline-offset:4px}.handoff{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:8px}.handoff .cta{margin:0;flex:none}
 .checkout-grid .demo-notice{margin:0 0 15px;background:#edf3e6;border:1px solid #dfe6d7;border-radius:12px;padding:10px 12px;color:#344a33}.pay-failure{margin-top:8px}.secondary:disabled{opacity:.55;cursor:not-allowed}.receipt-panel{max-width:660px;margin:28px auto;text-align:center}.receipt-panel dl{text-align:start}.receipt-mark{width:53px;height:53px;display:grid;place-items:center;margin:0 auto 8px;border-radius:50%;background:#e5eedc;color:#385037;font-weight:800;font-size:1.55rem}
 @media(max-width:680px){.clinician-grid{grid-template-columns:1fr}.handoff{align-items:flex-start;flex-direction:column}.journey-steps li{gap:4px;font-size:.81rem}.journey-steps b{min-width:20px;height:20px}.checkout-grid dd{text-align:end}}
+
+/* Patient self-service; real personal details are intentionally out of scope. */
+.form-control{display:block;width:100%;margin:5px 0 0;padding:9px 11px;min-height:44px;border:1px solid #aeb8a2;border-radius:10px;background:#fffdf8;color:var(--ink);font:inherit}
+.form-control:focus-visible{outline:3px solid #986300;outline-offset:3px}
+.field-label{display:block;margin-top:12px;font-weight:800}.tracking-code{text-align:left;letter-spacing:.07em}
+#manage-result{border-top:1px solid var(--border);padding-top:14px;margin-top:14px}
+#manage-actions{margin-top:13px}.manage-choice{margin-top:12px;padding:12px;background:#f4f4eb;border:1px solid var(--border);border-radius:12px}
+.manage-choice .secondary{margin-top:9px}.quiet-action:is(button){border:0;background:transparent;font:inherit;font-weight:700;cursor:pointer}.danger-text{color:#8b352b}
+nav a[aria-current="page"]{color:#344a33;font-weight:800;text-decoration:underline;text-underline-offset:5px}
+
+@media (min-width:541px) and (max-width:760px){.nav nav a:first-child,.nav nav a:nth-child(3){display:none}.nav nav{gap:12px}}

@@ -18,6 +18,7 @@ Download the repository and open `index.html`. No dependencies, build step, back
 2. Choose a day and available time, then review the appointment and example price.
 3. Simulate a successful or failed payment. No cards, payment provider, or money are involved.
 4. View the demo receipt with its tracking code. Static mode does not save appointments.
+5. In database mode, enter the code on **Manage appointment** or use the receipt link to view, reschedule, or cancel.
 
 ## Run the database demo
 
@@ -29,6 +30,10 @@ From the repository folder, run `python backend/server.py` (or `py -3 backend/se
 - Data is stored locally in `.data/sarv.sqlite3`. Use `--db path/to/another.sqlite3` for a fresh demo. No patient information is collected.
 - This is a local demo server, not a production deployment. GitHub Pages serves only the static mode; it cannot run the Python backend.
 
+### Manage an appointment
+
+The local database mode has a self-service page (`manage.html`). A confirmed demo booking can move to an available slot with the same clinician without changing its code. Failed moves preserve the original booking. Cancellation keeps a cancelled receipt and releases the slot. The tracking code grants access in this localhost demo; this is not a production authentication model.
+
 ### API
 
 | Method | Path | Purpose |
@@ -36,6 +41,8 @@ From the repository folder, run `python backend/server.py` (or `py -3 backend/se
 | GET | `/api/slots?doctor=internal` | List the clinician’s four-day schedule and availability |
 | POST | `/api/bookings` | Accept `{"slot_id": 1}`; return a demo reference or a conflict |
 | GET | `/api/bookings/{reference}` | Retrieve a stored demo receipt by its random code |
+| POST | `/api/bookings/{reference}/reschedule` | Accept `{"slot_id": 2}` and move the booking atomically |
+| POST | `/api/bookings/{reference}/cancel` | Accept `{}`, cancel the booking, and free the slot |
 
 ## Design and engineering
 
