@@ -4,6 +4,10 @@
 
 > This is a portfolio demo. It does not book real appointments or collect, store, or send patient information.
 
+## Preview
+
+![Sarv Clinic desktop preview, showing the Persian booking form with a selected date and time](docs/sarv-preview.webp)
+
 ## Try it
 
 Download the repository and open `index.html`. No dependencies, build step, backend, or external requests are needed to run it.
