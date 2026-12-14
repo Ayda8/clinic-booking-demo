@@ -20,10 +20,11 @@ function setup(page, search, {fetch, database=false}={}) {
   const ctx=vm.createContext({
     fetch,location:loc,Date,Intl,URLSearchParams,crypto:require('node:crypto').webcrypto,
     document:{body:{dataset:{bookingMode:database?'db':''}},getElementById:id=>elements[id],
-      createElement:()=>new Element(),querySelector:()=>new Element()},
+      createElement:()=>new Element(),querySelector:()=>new Element(),querySelectorAll:()=>Array.from({length:4},()=>new Element())},
   });
   vm.runInContext(read('assets/journey.js'),ctx);
-  const loaded=vm.runInContext(read(page==='booking'?'assets/booking.js':'assets/payment.js'),ctx);
+  const evaluation=vm.runInContext(read(page==='booking'?'assets/booking.js':'assets/payment.js'),ctx);
+  const loaded=page==='booking'?vm.runInContext('bookingPage',ctx):evaluation;
   return {elements,moves,loaded};
 }
 const field=(label)=>label.children[0];
@@ -77,4 +78,29 @@ test('checkout rejects a lost slot without opening a receipt',async()=>{
   assert.equal(moves.length,0);
   assert.match(el['payment-status'].textContent,/دیگر آزاد نیست/);
   assert(el['pay-confirm'].disabled);
+});
+
+test('free consultation books directly and opens a receipt in both modes', async ()=>{
+  for(const database of [false,true]){
+    const requests=[];
+    const date='2026-12-15';
+    const {elements:el,moves,loaded}=setup('booking','?doctor=consult',{
+      database,fetch:async(url,request)=>{
+        requests.push([url,request]);
+        return {ok:true,json:async()=>url.includes('slots')
+          ? {slots:[{id:7,visit_date:date,visit_time:'08:00',available:true}]}
+          : {reference:'SARV-0123456789ABCDEF'}};
+      },
+    });
+    await loaded;
+    assert.equal(el.reserve.textContent,'ثبت مشاورهٔ رایگان');
+    assert(el.days.children.length, JSON.stringify({database,requests,summary:el.summary.textContent}));
+    el.days.emit('change',{value:field(el.days.children[0]).value});
+    el.times.emit('change',{value:field(el.times.children[0]).value});
+    await el['booking-form'].emit('submit');
+    const receipt=database?'SARV':'TEST';
+    assert.match(moves[0],new RegExp('^receipt[.]html[?]doctor=consult.*reference='+receipt+'-[A-F0-9]{16}'));
+    assert.equal(requests.length,database?2:0);
+    if(database)assert.deepEqual(JSON.parse(requests[1][1].body),{slot_id:7});
+  }
 });

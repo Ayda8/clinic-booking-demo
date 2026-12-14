@@ -2,6 +2,7 @@
 
 const sarvJourney = (() => {
   const doctors = new Map([
+    ['consult', {name:'تیم پذیرش مطب', times:['08:00','08:10','08:20','08:30'], free:true}],
     ['internal', {name:'دکتر نیک‌روش', times:['09:00','09:20','10:00','10:40']}],
     ['followup', {name:'دکتر رادمنش', times:['14:00','14:20','15:00','15:40']}],
     ['results', {name:'دکتر فرهمند', times:['17:20','17:40','18:00','18:40']}]
@@ -27,5 +28,22 @@ const sarvJourney = (() => {
   const timeText = (date,time) => persian.format(new Date(date+'T09:00:00Z'))+'، ساعت '+digits(time);
   const link = (page, params) => page+'?'+new URLSearchParams(params);
   const db = document.body?.dataset.bookingMode === 'db';
-  return {doctors,query,doctor,dateISO,validDate,timeText,digits,link,db};
+  async function book(slot) {
+    if(db){
+      const response=await fetch('./api/bookings',{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slot_id:Number(slot)})
+      });
+      if(response.status===409||response.status===404)return null;
+      if(!response.ok)throw Error('booking failed');
+      return (await response.json()).reference;
+    }
+    const bytes=crypto.getRandomValues(new Uint8Array(8));
+    return 'TEST-'+Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+  }
+  function freeSteps(){
+    document.querySelectorAll('.journey-steps li')[2].hidden=true;
+    document.getElementById('first-step-label').textContent='خدمت';
+    document.getElementById('receipt-step-number').textContent='۳';
+  }
+  return {doctors,query,doctor,dateISO,validDate,timeText,digits,link,db,book,freeSteps};
 })();

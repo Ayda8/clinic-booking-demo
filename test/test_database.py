@@ -62,6 +62,20 @@ class BookingAPI(unittest.TestCase):
             with urlopen(self.base + "/" + page + ".html") as response:
                 self.assertIn(b'data-booking-mode="db"', response.read())
 
+    def test_free_consultation_uses_its_own_schedule_and_receipt(self):
+        rows = self.request("/api/slots?doctor=consult")[1]["slots"]
+        self.assertEqual(len(rows), 16)
+        internal = self.request("/api/slots?doctor=internal")[1]["slots"]
+        self.assertTrue({row["id"] for row in rows}.isdisjoint(row["id"] for row in internal))
+        available = [row for row in rows if row["available"]]
+        status, booked = self.request("/api/bookings", {"slot_id": available[0]["id"]})
+        self.assertEqual(status, 201)
+        route = "/api/bookings/" + booked["reference"]
+        self.assertEqual(self.request(route)[1]["doctor"], "consult")
+        self.assertEqual(self.request(route+"/reschedule", {"slot_id": internal[0]["id"]})[0], 404)
+        self.assertEqual(self.request(route+"/reschedule", {"slot_id": available[1]["id"]})[0], 200)
+        self.assertEqual(self.request(route+"/cancel", {})[1]["status"], "cancelled")
+
     def test_concurrent_bookings_and_persistence(self):
         first = next(row["id"] for row in self.store.slots() if row["available"])
         together = Barrier(2)

@@ -21,7 +21,8 @@ except ZoneInfoNotFoundError:  # Python on Windows may lack the IANA database.
 
 # Demo clinicians have disjoint hours, preserving existing slot IDs and bookings.
 DOCTORS = {
-    "internal": ("00:00", "12:00", ("09:00", "09:20", "10:00", "10:40")),
+    "consult": ("08:00", "09:00", ("08:00", "08:10", "08:20", "08:30")),
+    "internal": ("09:00", "12:00", ("09:00", "09:20", "10:00", "10:40")),
     "followup": ("12:00", "17:00", ("14:00", "14:20", "15:00", "15:40")),
     "results": ("17:00", "24:00", ("17:20", "17:40", "18:00", "18:40")),
 }

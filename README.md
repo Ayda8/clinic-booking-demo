@@ -18,13 +18,14 @@ Download the repository and open `index.html`. No dependencies, build step, back
 2. Choose a day and available time, then review the appointment and example price.
 3. Simulate a successful or failed payment. No cards, payment provider, or money are involved.
 4. View the demo receipt with its tracking code. Static mode does not save appointments.
-5. In database mode, enter the code on **Manage appointment** or use the receipt link to view, reschedule, or cancel.
+5. To try the free 10-minute intake consultation instead, choose **مشاورهٔ رایگان** from the homepage. Pick a slot and confirm directly for a receipt; there is no payment step. This sample call explains clinic services, not medical care.
+6. In database mode, enter the code on **Manage appointment** or use the receipt link to view, reschedule, or cancel.
 
 ## Run the database demo
 
 From the repository folder, run `python backend/server.py` (or `py -3 backend/server.py` on Windows with Python 3.10+). Open **http://127.0.0.1:8000/**. No external Python packages are needed.
 
-- The server seeds four days of fictional slots for each of the three clinicians. The clinicians use non-overlapping demo hours, so existing slot IDs and bookings remain valid.
+- The server seeds four days of fictional slots for each of the three clinicians and the free intake consultation. The clinicians use non-overlapping demo hours, so existing slot IDs and bookings remain valid.
 - The same interface now shows unavailable times, saves a booking in SQLite, and returns a demo reference. Reloading does not free the slot.
 - SQLite enforces one booking per slot. Concurrent requests for the same slot produce one successful booking and one `409 Conflict`.
 - Data is stored locally in `.data/sarv.sqlite3`. Use `--db path/to/another.sqlite3` for a fresh demo. No patient information is collected.

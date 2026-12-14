@@ -17,7 +17,9 @@
 
   function show(booking){
     active=booking;
-    $('manage-doctor').textContent=J.doctors.get(booking.doctor).name;
+    const provider=J.doctors.get(booking.doctor);
+    $('manage-provider-label').textContent=provider.free?'ارائه‌دهنده':'پزشک';
+    $('manage-doctor').textContent=provider.name;
     $('manage-slot').textContent=J.timeText(booking.visit_date,booking.visit_time);
     $('manage-state').textContent={confirmed:'ثبت‌شده',cancelled:'لغوشده',past:'زمان نوبت گذشته'}[booking.status];
     result.hidden=false;
@@ -61,7 +63,7 @@
       if(!response.ok)throw Error('slots failed');
       const available=(await response.json()).slots.filter(s=>s.available&&s.id!==active.slot_id);
       for(const s of available)select.add(new Option(J.timeText(s.visit_date,s.visit_time),String(s.id)));
-      message.textContent=available.length?'زمان جدید را انتخاب کنید.':'در حال حاضر زمان دیگری برای این پزشک آزاد نیست.';
+      message.textContent=available.length?'زمان جدید را انتخاب کنید.':'در حال حاضر زمان دیگری برای این نوبت آزاد نیست.';
       select.focus();
     }catch{message.textContent='زمان‌ها دریافت نشدند. دوباره امتحان کنید.';}
     finally{setBusy(false);}

@@ -16,11 +16,11 @@
 <nav aria-label="راهنمای صفحه"><a href="./#services">خدمات مطب</a><a href="doctors.html">انتخاب نوبت</a><a href="./#guide">راهنما</a><a href="manage.html">پیگیری نوبت</a></nav>
 <span class="badge" id="mode-label">دموی نمونه‌کار</span>
 </div></header>
-<main class="wrap journey" id="main"><ol class="journey-steps" aria-label="مراحل رزرو"><li><b>۱</b><span>پزشک</span></li><li><b>۲</b><span>زمان</span></li><li><b>۳</b><span>پرداخت</span></li><li aria-current="step"><b>۴</b><span>رسید</span></li></ol>
+<main class="wrap journey" id="main"><ol class="journey-steps" aria-label="مراحل رزرو"><li><b>۱</b><span id="first-step-label">پزشک</span></li><li><b>۲</b><span>زمان</span></li><li><b>۳</b><span>پرداخت</span></li><li aria-current="step"><b id="receipt-step-number">۴</b><span>رسید</span></li></ol>
 <section class="panel receipt-panel" aria-labelledby="receipt-title">
-<div class="receipt-mark" aria-hidden="true">✓</div><p class="kicker">مرحلهٔ چهارم</p><h1 id="receipt-title">رسید نوبت نمایشی</h1>
+<div class="receipt-mark" aria-hidden="true">✓</div><p class="kicker" id="receipt-step-text">مرحلهٔ چهارم</p><h1 id="receipt-title">رسید نوبت نمایشی</h1>
 <p id="receipt-mode" role="status">در حال بررسی رسید…</p>
-<dl id="receipt-details" hidden><div><dt>پزشک</dt><dd id="receipt-doctor"></dd></div><div><dt>زمان</dt><dd id="receipt-slot"></dd></div><div><dt>کد پیگیری</dt><dd><bdi dir="ltr" id="receipt-reference"></bdi></dd></div></dl>
+<dl id="receipt-details" hidden><div><dt id="receipt-provider-label">پزشک</dt><dd id="receipt-doctor"></dd></div><div><dt>زمان</dt><dd id="receipt-slot"></dd></div><div><dt>کد پیگیری</dt><dd><bdi dir="ltr" id="receipt-reference"></bdi></dd></div></dl>
 <a class="cta" href="doctors.html">انتخاب نوبت دیگر</a> <a class="text-link" id="manage-link" href="manage.html" hidden>مدیریت این نوبت</a>
 </section>
 </main>

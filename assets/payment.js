@@ -28,6 +28,13 @@
     }
     if(!valid()){noReceipt();return;}
     byId('receipt-mode').textContent=J.db?'نوبت در دیتابیس دمو ثبت شد. پرداختی انجام نشده است.':'شبیه‌سازی کامل شد. این حالت نوبت را ذخیره نمی‌کند و پرداختی انجام نشده است.';
+    if(doctor.free){
+      J.freeSteps();
+      byId('receipt-step-text').textContent='مرحلهٔ سوم';
+      byId('receipt-title').textContent='رسید مشاورهٔ رایگان';
+      byId('receipt-provider-label').textContent='ارائه‌دهنده';
+      byId('receipt-mode').textContent=J.db?'مشاورهٔ رایگان در دیتابیس دمو ثبت شد.':'رسید نمایشی است؛ در این حالت نوبت ذخیره نمی‌شود.';
+    }
     byId('receipt-doctor').textContent=doctor.name;
     byId('receipt-slot').textContent=J.timeText(date,time);
     byId('receipt-reference').textContent=reference;
@@ -48,6 +55,7 @@
   const confirm=byId('pay-confirm'), fail=byId('pay-fail');
   const toggle=enabled=>{confirm.disabled=!enabled;fail.disabled=!enabled;};
   if(doctor)byId('pay-back').href=J.link('booking.html',{doctor:J.doctor});
+  if(doctor?.free){status.textContent='مشاورهٔ رایگان نیازی به پرداخت ندارد. به انتخاب نوبت برگردید.';return;}
   if(!valid()||(J.db?!/^[1-9]\d{0,14}$/.test(id||''):id!==time||!doctor.times.includes(time))){
     status.textContent='نوبت معتبر نیست. از صفحهٔ انتخاب نوبت شروع کنید.';
     return;
@@ -72,20 +80,10 @@
     toggle(false);
     status.textContent='در حال تکمیل رزرو نمایشی…';
     try{
-      let ref;
-      if(J.db){
-        const response=await fetch('./api/bookings',{
-          method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slot_id:Number(id)})
-        });
-        if(response.status===409||response.status===404){
-          status.textContent='این ساعت دیگر آزاد نیست؛ به انتخاب نوبت برگردید.';
-          return;
-        }
-        if(!response.ok)throw Error('booking failed');
-        ref=(await response.json()).reference;
-      }else{
-        const bytes=crypto.getRandomValues(new Uint8Array(8));
-        ref='TEST-'+Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+      const ref=await J.book(id);
+      if(!ref){
+        status.textContent='این ساعت دیگر آزاد نیست؛ به انتخاب نوبت برگردید.';
+        return;
       }
       location.replace(J.link('receipt.html',{doctor:J.doctor,date,time,reference:ref}));
     }catch{
