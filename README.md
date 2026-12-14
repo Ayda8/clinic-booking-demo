@@ -6,9 +6,9 @@
 
 ## Preview
 
-![Clinician selection page with three fictional practitioners](docs/sarv-preview.webp)
+![Clinician selection page with three fictional practitioners](docs/doctor-selection.webp)
 
-![Simulated payment review page for Sarv Clinic](docs/sarv-payment.webp)
+![Simulated payment review page for Sarv Clinic](docs/payment-review.webp)
 
 ## Try it
 
