@@ -35,7 +35,7 @@ From the repository folder, run `python backend/server.py` (or `py -3 backend/se
 
 ## Design and engineering
 
-- Responsive RTL interface with an original AI-generated editorial image of a fictional consultation, a locally hosted Persian typeface, and layouts for small screens.
+- Responsive RTL interface with a warm sage-and-cream palette, a decorative wave, a locally hosted Persian typeface, and layouts for small screens.
 - Localized Persian dates and Tehran time, using the browser’s built-in `Intl.DateTimeFormat`.
 - Native radio inputs and keyboard focus styles. Selecting a different day clears the time; confirmation moves focus to the receipt.
 - Plain HTML, CSS, and JavaScript. No server, personal data, analytics, or third-party scripts.

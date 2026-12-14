@@ -66,12 +66,11 @@ body[data-booking-mode="db"] .options:not(:empty)+.slot-legend{display:flex}
 :root{--ink:#252d23;--muted:#535c4c;--violet:#40563d;--violet-dark:#30452e;--border:#e5e0d3;--bg:#f8f5ed;--white:#fffdf8;--line:#e6e3d8;--pale:#eaf0e3;--blue:#eff2e9}
 header{background:#fffcf6}nav a:hover,footer a:hover{color:#334831}
 .badge{background:#ecf0e5;border-color:#dbe3d3}
-.hero{margin-block:24px 12px;isolation:isolate;grid-template-columns:0.92fr 1.08fr;padding:0;gap:0;border-color:#e4ddcb;border-radius:26px;background:#efe8d8}
-.intro{padding:clamp(22px,5vw,63px) clamp(22px,4vw,48px) clamp(65px,8vw,98px);z-index:1}
-.hero .eyebrow{letter-spacing:0;font-size:.92rem;color:#40563d}.eyebrow span{background:#597054;box-shadow:0 0 0 4px #dce5d2}
-.hero h1{font-size:clamp(2.15rem,4.7vw,4rem);line-height:1.13;color:#222a20;margin-block:19px 16px}.lede{color:#464e40}
+.hero{margin-block:24px 12px;isolation:isolate;grid-template-columns:1fr;justify-items:center;text-align:center;padding:0;border-color:#e4ddcb;border-radius:26px;background:radial-gradient(ellipse at 18% 0%,#e0e8d6,transparent 58%),linear-gradient(115deg,#ece6d4,#f6efe0 64%,#e8ebdc)}
+.intro{padding:clamp(36px,5vw,63px) clamp(14px,4vw,48px) clamp(53px,6.5vw,82px);z-index:1}
+.hero .eyebrow{justify-content:center;letter-spacing:0;font-size:.92rem;color:#40563d}.eyebrow span{background:#597054;box-shadow:0 0 0 4px #dce5d2}
+.hero h1{font-size:clamp(2.15rem,4.7vw,4rem);line-height:1.13;color:#222a20;margin-block:19px 16px}.hero .lede{color:#464e40;max-width:48ch;margin-inline:auto}
 .hero .cta{box-shadow:0 5px 14px #2b3c262a}.quiet-action{display:inline-flex;align-items:center;min-height:44px;margin-inline-start:8px;padding:0 11px;text-underline-offset:5px;color:#344a33;font-weight:700}.hero .quiet-action:hover{text-decoration:underline}
-.hero-photo{position:relative;margin:0;height:100%;min-height:425px;z-index:-1;background:#c8bfaa}.hero-photo img{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:cover;object-position: center}.hero-photo figcaption{position:absolute;inset:auto 12px 66px auto;background:#fcfaf0;color:#3e4938;border:1px solid #e3dfd1;border-radius:999px;padding:3px 9px;font-size:.875rem}
 .hero-wave{position:absolute;inset:auto 0 0;width:100%;height:min(9vw,82px);pointer-events:none;z-index:2}
 .services{padding:23px 0 22px}.section-intro{text-align:center;margin:0 0 15px}.section-intro h2{margin:2px 0 4px;font-size:clamp(1.45rem,3vw,2.1rem);line-height:1.35}.section-intro>p:last-child{color:var(--muted)}
 .service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.service{border:1px solid var(--border);background:#fcfaf3;border-radius:17px;padding:16px 18px}.service svg{color:#4d6649;display:block;margin-bottom:8px}.service h3{margin:0 0 3px;font-size:1.08rem}.service p{color:var(--muted);font-size:.94rem}
@@ -83,5 +82,5 @@ header{background:#fffcf6}nav a:hover,footer a:hover{color:#334831}
 .review{background:#eff2e8;border-color:#dfe6d7}.review-label,.review .summary{color:#3a5036}.primary:disabled{background:#e7eadf;color:#57634f;border-color:#e7eadf}
 .confirm{background:#edf3e6;border-color:#b7c8ac}.confirm h3{color:#324a30}.confirm:focus{outline-color:#52734a}
 footer{background:#e9ecdf;margin-top:24px;border-top:1px solid #dfe4d4}
-@media(max-width:750px){.hero-photo{min-height:360px}.intro{padding-inline:24px}}
-@media(max-width:600px){.hero{grid-template-columns:1fr;margin-top:14px}.intro{padding:22px 22px 15px}.hero-photo{min-height:clamp(210px,61vw,330px)}.hero-photo figcaption{bottom:42px}.hero-wave{height:42px}.service-grid{grid-template-columns:1fr}.service{display:grid;grid-template-columns:28px 1fr;column-gap:11px;align-items:center}.service svg{grid-row:span 2;margin:0}}
+@media(max-width:750px){.intro{padding-inline:21px}}
+@media(max-width:600px){.hero{grid-template-columns:1fr;margin-top:14px}.intro{padding:29px 14px 52px}.hero-wave{height:42px}.service-grid{grid-template-columns:1fr}.service{display:grid;grid-template-columns:28px 1fr;column-gap:11px;align-items:center}.service svg{grid-row:span 2;margin:0}}
