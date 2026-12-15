@@ -85,6 +85,17 @@ Run `npm.cmd ci` on initial setup and again when `package-lock.json` changes. Af
 | POST | `/api/bookings/{reference}/reschedule` | Accept `{"slot_id": 2}` and move the booking atomically |
 | POST | `/api/bookings/{reference}/cancel` | Accept `{}`, cancel the booking, and free the slot |
 
+## Backend structure
+
+The local demo separates its HTTP layer from persistence and shared scheduling settings without adding dependencies:
+
+- `backend/server.py`: HTTP routes, request validation, static assets, and command-line entry point.
+- `backend/storage.py`: SQLite connections, migration, slot generation, atomic booking and cancellation.
+- `backend/settings.py`: fictional provider schedules and Tehran timezone.
+- `backend/schema.sql`: database constraints and tables.
+
+Both `python backend/server.py` and `python -m backend.server` start the same local demo. The public API, database format, and static mode are unchanged.
+
 ## Design and engineering
 
 - Responsive RTL interface with a light blue and lilac palette, a decorative wave, a locally hosted Persian typeface, and layouts for small screens.
