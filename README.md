@@ -6,11 +6,11 @@
 
 ## Preview
 
+![Clinician selection page with service icons for internal medicine, follow-up, and lab results](docs/doctor-selection.webp)
+
 ![Sarv Clinic homepage with the Free consultation shortcut](docs/home-consultation.webp)
 
 ![Reception dashboard showing the daily schedule and booking filters](docs/reception-dashboard.webp)
-
-![Clinician selection page with three fictional practitioners](docs/doctor-selection.webp)
 
 ![Simulated payment review page for Sarv Clinic](docs/payment-review.webp)
 
