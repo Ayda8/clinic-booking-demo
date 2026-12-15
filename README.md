@@ -10,7 +10,7 @@
 
 ![Sarv Clinic homepage with the Free consultation shortcut](docs/home-consultation.webp)
 
-![Reception dashboard showing the daily schedule and booking filters](docs/reception-dashboard.webp)
+![React reception dashboard showing the seven-day calendar and booking filters](docs/reception-dashboard.webp)
 
 ![Simulated payment review page for Sarv Clinic](docs/payment-review.webp)
 
@@ -41,7 +41,17 @@ The local database mode has a self-service page (`manage.html`). A confirmed dem
 
 ### Reception dashboard
 
-Open [Reception](reception.html) from the home-page footer. The schedule can be filtered by day, physician or free consultation, and booking status. The three counters summarize the selected day and service; the status filter narrows the rows only. In database mode, use **Refresh schedule** after making or cancelling a booking. Static mode uses clearly labeled sample data. This portfolio view displays only times, service names, and occupancy; no patient records or tracking codes are shown. It is not a production staff portal.
+Open [Reception](reception.html) from the home-page footer. Its React dashboard shows the next seven days in the Persian calendar; the demo API still seeds only four days, so the remaining days show no schedule. Pick a day and filter by provider or status. The counters show the selected day's totals for that provider, regardless of status filter.
+
+In local database mode, the dashboard refreshes automatically every 15 seconds while visible and whenever you return to it. After a reservation, reschedule, or cancellation, the updated availability appears without reloading the page. **Refresh schedule** is also available. Static mode shows sample data and does not synchronize bookings. No patient records or tracking codes are shown; this is not a production staff portal.
+
+Visitors do not need Node.js or a CDN. Only the reception page loads the prebuilt React bundle. To rebuild it after editing `reception-ui/`:
+
+```sh
+cd reception-ui
+npm ci
+npm run build
+```
 
 ### API
 
@@ -55,10 +65,10 @@ Open [Reception](reception.html) from the home-page footer. The schedule can be 
 
 ## Design and engineering
 
-- Responsive RTL interface with a warm sage-and-cream palette, a decorative wave, a locally hosted Persian typeface, and layouts for small screens.
+- Responsive RTL interface with a light blue and lilac palette, a decorative wave, a locally hosted Persian typeface, and layouts for small screens.
 - Localized Persian dates and Tehran time, using the browser’s built-in `Intl.DateTimeFormat`.
 - Native radio inputs and keyboard focus styles. Selecting a different day clears the time; confirmation opens a dedicated receipt page.
-- Plain HTML, CSS, and JavaScript on the frontend; Python and SQLite for the optional local demo backend. No personal data, analytics, or third-party scripts.
+- Plain HTML, CSS, and JavaScript for the public booking flow; React for reception; Python and SQLite for the optional local demo backend. No personal data, analytics, or network-loaded dependencies.
 
 ## Test
 
@@ -67,7 +77,7 @@ node --test
 python -m unittest discover -s test -p 'test_*.py'
 ```
 
-Tests cover clinician schedules, mock payment failure and success, receipt lookup, input validation, concurrent attempts to book one slot, overlapping clinician schedules, and preservation of existing bookings during migration.
+Tests cover the reception calendar and filter totals, clinician schedules, mock payment failure and success, receipt lookup, input validation, concurrent attempts to book one slot, overlapping clinician schedules, and preservation of existing bookings during migration.
 
 ## Publish to GitHub Pages
 

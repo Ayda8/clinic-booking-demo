@@ -19,26 +19,10 @@
 <section class="journey-heading">
 <p class="kicker">نمای مطب · نمونه‌کار</p>
 <h1>پنل پذیرش</h1>
-<p>برنامهٔ روزانهٔ پزشکان و مشاوره‌ها، به وقت تهران. اطلاعات بیمار نمایش داده نمی‌شود.</p>
+<p>برنامهٔ هفتگی پزشکان و مشاوره‌ها، به وقت تهران. اطلاعات بیمار نمایش داده نمی‌شود.</p>
 </section>
-<div class="reception-metrics" aria-label="خلاصهٔ روز">
-<div class="panel"><span>کل زمان‌ها</span><strong id="total-slots">—</strong></div>
-<div class="panel"><span>رزروشده</span><strong id="booked-slots">—</strong></div>
-<div class="panel"><span>آزاد</span><strong id="free-slots">—</strong></div>
-</div>
-<section class="panel" aria-labelledby="schedule-title">
-<div class="reception-toolbar"><div><p class="kicker">تقویم پذیرش</p><h2 id="schedule-title">برنامهٔ نوبت‌ها</h2></div><button type="button" class="secondary" id="refresh-schedule" hidden>تازه‌سازی برنامه</button></div>
-<div class="reception-filters">
-<label>روز <select id="schedule-date" disabled></select></label>
-<label>پزشک یا خدمت <select id="schedule-provider"><option value="">همهٔ خدمات</option></select></label>
-<label>وضعیت <select id="schedule-status"><option value="">همه</option><option value="booked">رزروشده</option><option value="free">آزاد</option></select></label>
-</div>
-<p class="notice" id="schedule-message" role="status">در حال بارگیری برنامه…</p>
-<div class="reception-table" id="schedule-table" hidden>
-<table aria-labelledby="schedule-title"><thead><tr><th scope="col">ساعت</th><th scope="col">پزشک یا خدمت</th><th scope="col">وضعیت</th></tr></thead><tbody id="schedule-rows"></tbody></table>
-</div>
+<div id="reception-root"><p class="notice" role="status">در حال بارگیری برنامه…</p></div>
 <noscript><p>برای مشاهدهٔ برنامه، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
-</section>
 </main>
 <footer><div class="wrap"><p><b>مطب سرو</b> · یک نمونه‌کار تعاملی</p><p>طراحی و توسعه: <a href="https://github.com/Ayda8">آیدا کبیری</a></p></div></footer>
 <script src="assets/journey.js" defer></script>
