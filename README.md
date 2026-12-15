@@ -4,6 +4,8 @@
 
 > This is a portfolio demo. It does not book real appointments or collect, store, or send patient information.
 
+**Tech stack:** [React reception dashboard](reception-ui/main.jsx) · Python · SQLite · HTML, CSS & JavaScript
+
 ## Preview
 
 ![Clinician selection page with service icons for internal medicine, follow-up, and lab results](docs/doctor-selection.webp)
@@ -52,6 +54,26 @@ cd reception-ui
 npm ci
 npm run build
 ```
+
+### Develop on Windows
+
+Open the repository folder (the one containing `index.html`) in your editor, then run this in its terminal:
+
+```powershell
+py -3 backend/server.py
+```
+
+Open **http://127.0.0.1:8000/** for the booking flow or **http://127.0.0.1:8000/reception.html** for reception. Leave this terminal running. Editing the public `.html` files or `assets/site.css` only requires a browser refresh.
+
+For React changes, edit `reception-ui/main.jsx` (components) or `reception-ui/schedule.mjs` (calendar and filtering). Install Node.js with npm if you don't have it, then run the following in a second terminal opened at the repository root:
+
+```powershell
+cd reception-ui
+npm.cmd ci
+npm.cmd run build
+```
+
+Run `npm.cmd ci` on initial setup and again when `package-lock.json` changes. After each React edit, rebuild and refresh the reception page. Do not edit `assets/reception.js` directly: it is generated. When committing React changes, include the source and the rebuilt bundle so the demo still opens without Node.js.
 
 ### API
 
