@@ -29,7 +29,7 @@ Download the repository and open `index.html`. No dependencies, build step, back
 
 From the repository folder, run `python backend/server.py` (or `py -3 backend/server.py` on Windows with Python 3.10+). Open **http://127.0.0.1:8000/**. No external Python packages are needed.
 
-- The server seeds four days of fictional slots for each of the three clinicians and the free intake consultation. The clinicians use non-overlapping demo hours, so existing slot IDs and bookings remain valid.
+- The server seeds four days of fictional slots for each of the three clinicians and the free intake consultation. Slots belong to an explicit provider and are unique per provider, date, and time. For example, two clinicians can independently offer 10:40. Existing local databases migrate automatically on startup, retaining slot IDs and active and cancelled booking references.
 - The same interface now shows unavailable times, saves a booking in SQLite, and returns a demo reference. Reloading does not free the slot.
 - SQLite enforces one booking per slot. Concurrent requests for the same slot produce one successful booking and one `409 Conflict`.
 - Data is stored locally in `.data/sarv.sqlite3`. Use `--db path/to/another.sqlite3` for a fresh demo. No patient information is collected.
@@ -67,7 +67,7 @@ node --test
 python -m unittest discover -s test -p 'test_*.py'
 ```
 
-Tests cover clinician schedules, mock payment failure and success, receipt lookup, input validation, and concurrent attempts to book one slot.
+Tests cover clinician schedules, mock payment failure and success, receipt lookup, input validation, concurrent attempts to book one slot, overlapping clinician schedules, and preservation of existing bookings during migration.
 
 ## Publish to GitHub Pages
 

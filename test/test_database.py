@@ -1,7 +1,9 @@
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from datetime import date
 import json
 from pathlib import Path
+import sqlite3
 from tempfile import TemporaryDirectory
 from threading import Barrier, Thread
 from urllib.error import HTTPError
@@ -55,12 +57,65 @@ class BookingAPI(unittest.TestCase):
     def test_clinicians_have_separate_slots(self):
         schedules = [self.request(f"/api/slots?doctor={doctor}")[1]["slots"]
                      for doctor in ("internal", "followup", "results")]
-        self.assertTrue(all(len(rows) == 16 for rows in schedules))
-        self.assertEqual(len({slot["id"] for rows in schedules for slot in rows}), 48)
+        self.assertEqual([len(rows) for rows in schedules], [16, 20, 16])
+        self.assertEqual(len({slot["id"] for rows in schedules for slot in rows}), 52)
         self.assertEqual(self.request("/api/slots?doctor=unknown")[0], 400)
         for page in ("doctors", "booking", "payment", "receipt", "reception"):
             with urlopen(self.base + "/" + page + ".html") as response:
                 self.assertIn(b'data-booking-mode="db"', response.read())
+
+    def test_two_clinicians_can_book_the_same_date_and_time(self):
+        day = "2026-12-15"
+        providers = ("internal", "followup")
+        slots = [next(slot for slot in self.request(f"/api/slots?doctor={doctor}")[1]["slots"]
+                      if (slot["visit_date"], slot["visit_time"]) == (day, "10:40"))
+                 for doctor in providers]
+        first, second = (slot["id"] for slot in slots)
+        status, booking = self.request("/api/bookings", {"slot_id": first})
+        self.assertEqual(status, 201)
+        route = "/api/bookings/" + booking["reference"]
+        self.assertEqual(self.request(route)[1]["doctor"], "internal")
+        self.assertEqual(self.request(route + "/reschedule", {"slot_id": second})[0], 404)
+        status, booking = self.request("/api/bookings", {"slot_id": second})
+        self.assertEqual(status, 201)
+        self.assertEqual(self.request("/api/bookings/" + booking["reference"])[1]["doctor"], "followup")
+        self.assertEqual(self.request("/api/bookings", {"slot_id": first})[0], 409)
+        self.assertEqual(self.request("/api/bookings", {"slot_id": second})[0], 409)
+        with self.store.connect() as conn:
+            with self.assertRaises(sqlite3.IntegrityError):
+                conn.execute("INSERT INTO slots (provider_id, visit_date, visit_time) VALUES (?, ?, ?)",
+                             ("internal", day, "10:40"))
+
+    def test_legacy_database_keeps_active_and_cancelled_receipts(self):
+        path = Path(self.temp.name) / "legacy.sqlite3"
+        schema = (Path(__file__).resolve().parents[1] / "backend" / "schema.sql").read_text()
+        old_schema = schema.replace("    provider_id TEXT NOT NULL,\n", "").replace(
+            "UNIQUE (provider_id, visit_date, visit_time)", "UNIQUE (visit_date, visit_time)")
+        active = "SARV-0123456789ABCDEF"
+        cancelled = "SARV-FEDCBA9876543210"
+        with closing(sqlite3.connect(path)) as conn, conn:
+            conn.executescript(old_schema)
+            conn.executemany("INSERT INTO slots VALUES (?, '2026-12-15', ?)",
+                             [(7, "10:40"), (8, "14:00"), (9, "14:20"), (10, "08:00"), (11, "17:20")])
+            conn.executemany("INSERT INTO bookings (slot_id, reference, source) VALUES (?, ?, ?)",
+                             [(7, active, "demo"), (9, "SAMPLE-followup-2026-12-15", "seed")])
+            conn.execute("INSERT INTO cancelled_bookings (reference, slot_id) VALUES (?, 8)", (cancelled,))
+        for _ in range(2):
+            reopened = Store(path, today)
+            self.assertEqual((reopened.receipt(active)["slot_id"], reopened.receipt(active)["doctor"]),
+                             (7, "internal"))
+            receipt = reopened.receipt(cancelled)
+            self.assertEqual((receipt["slot_id"], receipt["doctor"], receipt["status"]),
+                             (8, "followup", "cancelled"))
+            slots = {slot["visit_time"]: slot for slot in reopened.slots("followup")
+                     if slot["visit_date"] == "2026-12-15"}
+            self.assertTrue(slots["10:40"]["available"])
+            self.assertFalse(slots["14:20"]["available"])
+            with reopened.connect() as conn:
+                self.assertEqual(conn.execute("PRAGMA foreign_key_check").fetchall(), [])
+                self.assertEqual(conn.execute("PRAGMA foreign_keys").fetchone()[0], 1)
+                self.assertEqual([row["provider_id"] for row in conn.execute(
+                    "SELECT provider_id FROM slots WHERE id IN (10, 11) ORDER BY id")], ["consult", "results"])
 
     def test_free_consultation_uses_its_own_schedule_and_receipt(self):
         rows = self.request("/api/slots?doctor=consult")[1]["slots"]

@@ -1,8 +1,9 @@
 CREATE TABLE IF NOT EXISTS slots (
     id INTEGER PRIMARY KEY,
+    provider_id TEXT NOT NULL,
     visit_date TEXT NOT NULL,
     visit_time TEXT NOT NULL,
-    UNIQUE (visit_date, visit_time)
+    UNIQUE (provider_id, visit_date, visit_time)
 );
 
 CREATE TABLE IF NOT EXISTS bookings (

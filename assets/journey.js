@@ -4,7 +4,7 @@ const sarvJourney = (() => {
   const doctors = new Map([
     ['consult', {name:'تیم پذیرش مطب', times:['08:00','08:10','08:20','08:30'], free:true}],
     ['internal', {name:'دکتر نیک‌روش', times:['09:00','09:20','10:00','10:40']}],
-    ['followup', {name:'دکتر رادمنش', times:['14:00','14:20','15:00','15:40']}],
+    ['followup', {name:'دکتر رادمنش', times:['10:40','14:00','14:20','15:00','15:40']}],
     ['results', {name:'دکتر فرهمند', times:['17:20','17:40','18:00','18:40']}]
   ]);
   const query = new URLSearchParams(location.search);

@@ -19,12 +19,12 @@ try:
 except ZoneInfoNotFoundError:  # Python on Windows may lack the IANA database.
     TEHRAN = timezone(timedelta(hours=3, minutes=30))
 
-# Demo clinicians have disjoint hours, preserving existing slot IDs and bookings.
+# The second time in each demo schedule is seeded as occupied.
 DOCTORS = {
-    "consult": ("08:00", "09:00", ("08:00", "08:10", "08:20", "08:30")),
-    "internal": ("09:00", "12:00", ("09:00", "09:20", "10:00", "10:40")),
-    "followup": ("12:00", "17:00", ("14:00", "14:20", "15:00", "15:40")),
-    "results": ("17:00", "24:00", ("17:20", "17:40", "18:00", "18:40")),
+    "consult": ("08:00", "08:10", "08:20", "08:30"),
+    "internal": ("09:00", "09:20", "10:00", "10:40"),
+    "followup": ("14:00", "14:20", "15:00", "15:40", "10:40"),
+    "results": ("17:20", "17:40", "18:00", "18:40"),
 }
 PAGES = {"/": "index.html", **{"/" + name + ".html": name + ".html"
          for name in ("index", "doctors", "booking", "payment", "receipt", "manage", "reception")}}
@@ -57,9 +57,37 @@ class Unmodifiable(Exception):
     pass
 
 
-def doctor_for(time):
-    return next(key for key, (start, end, _) in DOCTORS.items() if start <= time < end)
-
+def migrate_legacy_slots(conn):
+    # SQLite requires a table rebuild to replace the old UNIQUE constraint.
+    # Keep slot IDs so active and cancelled booking references stay valid.
+    conn.execute("PRAGMA foreign_keys = OFF")
+    try:
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            columns = conn.execute("PRAGMA table_info(slots)")
+            if any(column["name"] == "provider_id" for column in columns):
+                return
+            conn.execute("""CREATE TABLE slots_new (
+                id INTEGER PRIMARY KEY,
+                provider_id TEXT NOT NULL,
+                visit_date TEXT NOT NULL,
+                visit_time TEXT NOT NULL,
+                UNIQUE (provider_id, visit_date, visit_time)
+            )""")
+            # These are the original demo's fixed provider windows, not the current schedule.
+            conn.execute("""INSERT INTO slots_new (id, provider_id, visit_date, visit_time)
+                SELECT id, CASE
+                    WHEN visit_time >= '08:00' AND visit_time < '09:00' THEN 'consult'
+                    WHEN visit_time >= '09:00' AND visit_time < '12:00' THEN 'internal'
+                    WHEN visit_time >= '12:00' AND visit_time < '17:00' THEN 'followup'
+                    WHEN visit_time >= '17:00' AND visit_time < '24:00' THEN 'results'
+                END, visit_date, visit_time FROM slots""")
+            conn.execute("DROP TABLE slots")
+            conn.execute("ALTER TABLE slots_new RENAME TO slots")
+            if conn.execute("PRAGMA foreign_key_check").fetchone() is not None:
+                raise sqlite3.IntegrityError("Slot migration would leave invalid booking references")
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")
 
 
 class Store:
@@ -70,6 +98,7 @@ class Store:
         with self.connect() as conn:
             conn.execute("PRAGMA journal_mode = WAL")
             conn.executescript(SCHEMA.read_text(encoding="utf-8"))
+            migrate_legacy_slots(conn)
 
     @contextmanager
     def connect(self):
@@ -80,7 +109,7 @@ class Store:
                 yield conn
 
     def slots(self, doctor="internal"):
-        start, end, times = DOCTORS[doctor]
+        times = DOCTORS[doctor]
         today = self.today()
         dates = [today + timedelta(days=n) for n in range(1, 5)]
         with self.connect() as conn:
@@ -88,8 +117,9 @@ class Store:
                 stamp = day.isoformat()
                 for time in times:
                     added = conn.execute(
-                        "INSERT OR IGNORE INTO slots (visit_date, visit_time) VALUES (?, ?)",
-                        (stamp, time),
+                        """INSERT INTO slots (provider_id, visit_date, visit_time) VALUES (?, ?, ?)
+                           ON CONFLICT(provider_id, visit_date, visit_time) DO NOTHING""",
+                        (doctor, stamp, time),
                     )
                     # Seed only new slots; reopening or refreshing never resets bookings.
                     if added.rowcount == 1 and time == times[1]:
@@ -101,9 +131,9 @@ class Store:
                 """SELECT s.id, s.visit_date, s.visit_time, b.slot_id IS NULL AS available
                    FROM slots s LEFT JOIN bookings b ON b.slot_id = s.id
                    WHERE s.visit_date BETWEEN ? AND ?
-                     AND s.visit_time >= ? AND s.visit_time < ?
+                     AND s.provider_id = ?
                    ORDER BY s.visit_date, s.visit_time""",
-                (dates[0].isoformat(), dates[-1].isoformat(), start, end),
+                (dates[0].isoformat(), dates[-1].isoformat(), doctor),
             )
             return [dict(row, available=bool(row["available"])) for row in rows]
 
@@ -132,7 +162,7 @@ class Store:
 
     def _active(self, conn, reference):
         return conn.execute(
-            """SELECT s.id AS slot_id, s.visit_date, s.visit_time
+            """SELECT s.id AS slot_id, s.visit_date, s.visit_time, s.provider_id AS doctor
                FROM bookings b JOIN slots s ON s.id = b.slot_id
                WHERE b.reference = ? AND b.source = 'demo'""",
             (reference,),
@@ -145,7 +175,7 @@ class Store:
             if row is None:
                 status = "cancelled"
                 row = conn.execute(
-                    """SELECT s.id AS slot_id, s.visit_date, s.visit_time
+                    """SELECT s.id AS slot_id, s.visit_date, s.visit_time, s.provider_id AS doctor
                        FROM cancelled_bookings b JOIN slots s ON s.id = b.slot_id
                        WHERE b.reference = ?""",
                     (reference,),
@@ -154,7 +184,7 @@ class Store:
                 return None
             if status == "confirmed" and row["visit_date"] <= self.today().isoformat():
                 status = "past"
-            return dict(row, doctor=doctor_for(row["visit_time"]), reference=reference, status=status)
+            return dict(row, reference=reference, status=status)
 
     def revise(self, reference, target=None):
         """Cancel (target is None) or move the booking without changing its code."""
@@ -173,8 +203,8 @@ class Store:
                              (reference, row["slot_id"]))
                 conn.execute("DELETE FROM bookings WHERE reference = ?", (reference,))
                 return
-            candidate = conn.execute("SELECT visit_date, visit_time FROM slots WHERE id = ?", (target,)).fetchone()
-            if (candidate is None or doctor_for(candidate["visit_time"]) != doctor_for(row["visit_time"])
+            candidate = conn.execute("SELECT visit_date, provider_id FROM slots WHERE id = ?", (target,)).fetchone()
+            if (candidate is None or candidate["provider_id"] != row["doctor"]
                     or not today.isoformat() < candidate["visit_date"] <= (today + timedelta(days=4)).isoformat()):
                 raise UnknownSlot
             if target == row["slot_id"]:
