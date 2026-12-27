@@ -1,18 +1,36 @@
 # Sarv Clinic · مطب سرو
 
+![Sarv Clinic — healthcare product case study](docs/branding/hero.svg)
+
 **A Persian, right-to-left appointment-booking prototype for a fictional internal medicine clinic.** Designed and built by [Aida Kabiri](https://github.com/Ayda8).
 
 > This is a portfolio demo. It does not book real appointments or collect, store, or send patient information.
 
 **Tech stack:** [React reception dashboard](reception-ui/main.jsx) · Python · SQLite · HTML, CSS & JavaScript
 
-## Preview
+## Product case study
+
+**Problem:** make a fictional clinic's appointment journey understandable in Persian, from clinician selection to receipt and self-service changes.
+
+**Approach:** a lightweight RTL public interface, a separate React reception dashboard, and an optional local database backend. The demo deliberately avoids patient records and real payments.
+
+**Engineering focus:** atomic reservations, concurrent booking protection, localization, and a dependency-light local setup.
+
+## Product walkthrough
+
+### 01 · Choose a clinician
 
 ![Clinician selection page with service icons for internal medicine, follow-up, and lab results](docs/doctor-selection.webp)
 
+### 02 · Explore services and free intake
+
 ![Sarv Clinic homepage with the Free consultation shortcut](docs/home-consultation.webp)
 
+### 03 · Reception operations
+
 ![React reception dashboard showing the seven-day calendar and booking filters](docs/reception-dashboard.webp)
+
+### 04 · Simulated payment review
 
 ![Simulated payment review page for Sarv Clinic](docs/payment-review.webp)
 
@@ -85,6 +103,10 @@ Run `npm.cmd ci` on initial setup and again when `package-lock.json` changes. Af
 | POST | `/api/bookings/{reference}/reschedule` | Accept `{"slot_id": 2}` and move the booking atomically |
 | POST | `/api/bookings/{reference}/cancel` | Accept `{}`, cancel the booking, and free the slot |
 
+## System architecture
+
+![Public booking and React reception connect to the Python HTTP API and SQLite persistence in local database mode](docs/branding/architecture.svg)
+
 ## Backend structure
 
 The local demo separates its HTTP layer from persistence and shared scheduling settings without adding dependencies:
@@ -102,6 +124,12 @@ Both `python backend/server.py` and `python -m backend.server` start the same lo
 - Localized Persian dates and Tehran time, using the browser’s built-in `Intl.DateTimeFormat`.
 - Native radio inputs and keyboard focus styles. Selecting a different day clears the time; confirmation opens a dedicated receipt page.
 - Plain HTML, CSS, and JavaScript for the public booking flow; React for reception; Python and SQLite for the optional local demo backend. No personal data, analytics, or network-loaded dependencies.
+
+## Engineering trade-offs
+
+- **Consistency:** database constraints and atomic writes prevent duplicate reservations; failed reschedules preserve the original booking.
+- **Deployment:** static mode is easy to distribute but cannot persist reservations. Local database mode supports persistence without external services.
+- **Production boundary:** tracking-code access, fictional schedules and mock payments are deliberate demo constraints, not production healthcare security or compliance guarantees.
 
 ## Test
 
